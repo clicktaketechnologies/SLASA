@@ -1,31 +1,26 @@
 # ============================================================
-# SLASA Academy — push-to-deploy pipeline
+# SLASA Academy — push-to-deploy pipeline (frontend)
+#
+# Architecture:
+#   Frontend  → Firebase Hosting (this workflow)  https://slasa-uk.web.app
+#   Backend   → Render (render.yaml Blueprint)     https://slasa-api.onrender.com
+#   Database  → Turso (libSQL)                     all logins + data
 #
 # On every push to `main` (or manual dispatch):
 #   1. install + type-check + production build
-#   2. deploy to Firebase Hosting (live) + the /api Cloud Function
-#      (Turso-backed login + data layer)
+#      (frontend talks to the Render API — see src/lib/api.ts)
+#   2. deploy `dist/` to Firebase Hosting (project slasa-uk)
 #
 # One-time setup (do this once, then every `git push` deploys):
-#   1. Firebase console → Project settings → Service accounts →
-#      "Generate new private key" (project slasa-uk) → save JSON.
-#   2. GitHub repo → Settings → Secrets and variables → Actions →
-#      New repository secrets:
-#        Name:  FIREBASE_SERVICE_ACCOUNT
-#        Value: (paste the whole service-account JSON)
-#   3. Push to main — done.
-#
-#   The /api function reads the database from these repo secrets
-#   (same values as your local functions/.env):
-#     TURSO_DATABASE_URL   e.g. libsql://slasa-slasa.aws-eu-west-1.turso.io
-#     TURSO_AUTH_TOKEN     (Turso → your database → Show token)
-#     SESSION_SECRET       (openssl rand -hex 32)
+#   GitHub repo → Settings → Secrets and variables → Actions:
+#     Secret  FIREBASE_SERVICE_ACCOUNT = service-account JSON
+#             (Firebase console → Project settings → Service
+#              accounts → "Generate new private key", project slasa-uk)
+#     Option  VITE_API_URL = https://slasa-api.onrender.com
+#             (optional override; default is already this URL)
 #
 # The deploy step is skipped gracefully (build/type-check still run)
-# while FIREBASE_SERVICE_ACCOUNT is not set, so you can enable
-# deploys whenever you are ready. Functions only deploy with the
-# Turso secrets set (a function without database credentials would
-# break the live site's login).
+# while FIREBASE_SERVICE_ACCOUNT is not set.
 # ============================================================
 name: Deploy to Firebase
 
@@ -58,52 +53,26 @@ jobs:
       - name: Type-check (tsc --noEmit)
         run: npm run lint
 
-      - name: Production build (syncs version.json)
+      - name: Production build (frontend → Render API)
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://slasa-api.onrender.com' }}
         run: npm run build
 
-      - name: Write service account key
-        run: echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > "$RUNNER_TEMP/sa.json"
-
-      - name: Write functions/.env from repo secrets
-        env:
-          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
-          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
-          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
-        run: |
-          if [ -n "$TURSO_DATABASE_URL" ] && [ -n "$TURSO_AUTH_TOKEN" ] && [ -n "$SESSION_SECRET" ]; then
-            {
-              echo "TURSO_DATABASE_URL=$TURSO_DATABASE_URL"
-              echo "TURSO_AUTH_TOKEN=$TURSO_AUTH_TOKEN"
-              echo "SESSION_SECRET=$SESSION_SECRET"
-            } > functions/.env
-          else
-            echo "::warning::Turso/Session secrets are not all set — functions will NOT be deployed this run."
-          fi
-
-      - name: Deploy hosting + API function
+      - name: Deploy to Firebase Hosting (slasa-uk)
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
-          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
-          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
         run: |
           if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ "$FIREBASE_SERVICE_ACCOUNT" = "null" ]; then
             echo "::warning::FIREBASE_SERVICE_ACCOUNT secret is not set — skipping deploy (build + type-check passed)."
             exit 0
           fi
-          if [ ! -f functions/.env ]; then
-            echo "::warning::Turso secrets not set — deploying hosting only (login API needs the function)."
-            npx --yes firebase-tools@14 deploy \
-              --only hosting \
-              --project slasa-uk --non-interactive
-            exit 0
-          fi
+          echo "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
           npx --yes firebase-tools@14 deploy \
-            --only hosting,functions \
+            --only hosting \
             --project slasa-uk --non-interactive
 
       - name: Deployment summary
         if: always()
         run: |
-          echo "Build finished. Deploy status: ${{ job.status }} — live at https://slasa-uk.web.app"
+          echo "Build finished. Deploy status: ${{ job.status }} — live at https://slasa-uk.web.app (API: ${{ vars.VITE_API_URL || 'https://slasa-api.onrender.com' }})"

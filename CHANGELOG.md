@@ -23,7 +23,9 @@ Firebase Authentication and Firestore are fully replaced by a Turso (libSQL) dat
 
 ### 🧹 Cleanup
 - Removed from the runtime and the repo: Firebase JS SDK (bundle no longer ships it), `firebase-applet-config.json`, `firestore.rules` / indexes (superseded by API-side RBAC), emulator scripts and seed artifacts.
-- Deploy pipeline now ships `hosting` + `functions` (Blaze plan required); the GitHub workflow writes `functions/.env` from the `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` / `SESSION_SECRET` repo secrets.
+- **New architecture: backend on Render + frontend on Firebase Hosting + Turso DB.** `render.yaml` (Blueprint) deploys the API at `https://slasa-api.onrender.com` (health check `/api/health`, Frankfurt region next to Turso eu-west-1); `firebase.json` is hosting-only (no Cloud Functions, no Blaze plan needed). The frontend calls the Render API cross-origin with `SameSite=None; Secure` cookies and multi-origin CORS (`ALLOWED_ORIGIN` accepts `slasa-uk.web.app` + `slasa-uk.firebaseapp.com`).
+- `PORT`-aware `server.mjs` (`npm start`) — Render injects the port; local dev still uses `API_PORT=4001` behind the Vite proxy.
+- GitHub workflow builds with `VITE_API_URL` (repo variable override, defaults to the Render URL) and deploys `dist/` to Firebase Hosting only.
 - README rewritten for the v3 architecture.
 
 ---

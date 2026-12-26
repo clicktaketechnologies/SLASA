@@ -1,10 +1,17 @@
 // ============================================================
 // Tiny fetch client for the Turso-backed API (/api/auth/*).
-// Session cookie is httpOnly and same-origin, so `credentials:
-// 'include'` carries it automatically (dev proxy + production
-// Firebase Functions rewrite are both same-origin).
+//
+// - Local dev: Vite proxies /api → http://127.0.0.1:4001
+//   (same-origin from the browser's view, cookie just works).
+// - Production: the site is on Firebase Hosting and the API runs
+//   on Render → calls go cross-origin with the session cookie
+//   (SameSite=None; Secure + CORS are handled server-side).
+//   Override at build time with VITE_API_URL if the Render
+//   service is renamed.
 // ============================================================
-export const API_BASE: string = (import.meta.env.VITE_API_URL as string | undefined) || '';
+export const API_BASE: string =
+  (import.meta.env.VITE_API_URL as string | undefined)
+  || (import.meta.env.PROD ? 'https://slasa-api.onrender.com' : '');
 
 export interface SessionUser {
   uid: string;

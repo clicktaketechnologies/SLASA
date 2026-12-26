@@ -22,7 +22,13 @@ const TURSO_TOKEN = process.env.TURSO_AUTH_TOKEN || '';
 const SESSION_SECRET = process.env.SESSION_SECRET || 'slasa-dev-secret';
 const COOKIE_NAME = 'slasa_session';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || ''; // optional CORS mode
+// Comma-separated list of browser origins allowed to call this
+// API with credentials (e.g. https://slasa-uk.web.app). Empty =
+// same-origin only (Firebase Functions / local dev).
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGIN || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
 
 if (!TURSO_URL || !TURSO_TOKEN) {
   console.warn('[api] TURSO_DATABASE_URL / TURSO_AUTH_TOKEN missing — API will fail. Check .env');
@@ -362,24 +368,34 @@ export function createApp() {
   app.use(express.json({ limit: '6mb' }));
   app.use(attachUser);
 
-  // optional CORS (when the API is hosted separately from the site)
-  if (ALLOWED_ORIGIN) {
+  // ---------------- CORS (frontend on Firebase Hosting, API on Render) ----------------
+  const crossOrigin = ALLOWED_ORIGINS.length > 0;
+  if (crossOrigin) {
     app.use((req, res, next) => {
-      res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
-      res.setHeader('Access-Control-Allow-Credentials', 'true');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+      const origin = req.headers.origin || '';
+      if (origin && ALLOWED_ORIGINS.includes(origin)) {
+        // Echo the exact request origin — required when cookies are sent.
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('Access-Control-Allow-Credentials', 'true');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+        res.setHeader('Access-Control-Max-Age', '86400');
+      }
       if (req.method === 'OPTIONS') return res.sendStatus(204);
       next();
     });
   }
 
   const setSessionCookie = (res, token, maxAgeSec = SESSION_TTL_MS / 1000) => {
-    const secure = ALLOWED_ORIGIN ? '; Secure' : '';
-    res.setHeader('Set-Cookie', `${COOKIE_NAME}=${token}; Path=/; HttpOnly; SameSite=${ALLOWED_ORIGIN ? 'None' : 'Lax'}${secure}; Max-Age=${maxAgeSec}`);
+    // Cross-origin (Render API + Firebase Hosting frontend) needs
+    // SameSite=None + Secure so the browser keeps sending the cookie.
+    const attrs = crossOrigin ? '; SameSite=None; Secure' : '; SameSite=Lax';
+    res.setHeader('Set-Cookie', `${COOKIE_NAME}=${token}; Path=/; HttpOnly${attrs}; Max-Age=${maxAgeSec}`);
   };
   const clearSessionCookie = (res) => {
-    res.setHeader('Set-Cookie', `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
+    const attrs = crossOrigin ? '; SameSite=None; Secure' : '; SameSite=Lax';
+    res.setHeader('Set-Cookie', `${COOKIE_NAME}=; Path=/; HttpOnly${attrs}; Max-Age=0`);
   };
 
   // ======================= health =======================

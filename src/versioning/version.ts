@@ -16,30 +16,26 @@
 // ============================================================
 
 /** Semantic application version of the deployed frontend build. */
-export const APP_VERSION = 'v2.2.0';
+export const APP_VERSION = 'v3.0.0';
 
 /** Target database schema version. Bump when a data migration is added. */
 export const SCHEMA_VERSION = 3;
 
 /** Build/deployment tag (git tag or CI build id) recorded on publish. */
-export const GIT_BUILD_TAG = 'v2.2.0+build.2026-12-25';
+export const GIT_BUILD_TAG = 'v3.0.0+build.2026-12-27';
 
 /** Fallback notes shown in "What's New" when the registry is unreachable. */
 export const CURRENT_RELEASE_NOTES = {
-  title: 'New Website Content, Branding & Pricing',
+  title: 'New Login System — All Accounts Now In Our Own Database',
   new_features: [
-    'Rebranded as an English, Maths and Science Tuition Centre — KS1 to A Level',
-    'New A Level one-to-one tuition programme from £50/week',
-    'New SLASA Programme section with real student success photos in English, Maths and Science',
-    'Bigger logo with "Est. 2007" across the navbar, footer and About page',
-    'Free assessment call-to-action now on every page (top bar, navbar, hero and footer)',
-    'Simple weekly pricing: group lessons from £30/week, one-to-one from £40/week',
+    'Panel login is now handled by our own backend (slasa-api.onrender.com) — no more Firebase login errors',
+    'All panel accounts (admins, staff, teachers, students, parents) live in a Turso database with scrypt-hashed passwords',
+    'Every login attempt is recorded (success and failure) with time, role and IP for security auditing',
+    'Sessions are httpOnly cookies valid for 7 days — portals keep you signed in safely',
   ],
   bug_fixes: [
-    'Corrected the postcode to NG7 7FY across the whole site',
-    'Removed the "40k+ students taught" claim',
-    'Pricing terms clarified: free initial assessment, one month notice to cancel, £25 registration fee',
-    'Admin flash notifications no longer vanish instantly when two actions complete close together (publish + snapshot)',
+    'Fixed "Firebase: Error (auth/configuration-not-found)" — the site no longer uses Firebase Authentication',
+    'Same account works on both slasa-uk.web.app and slasa-uk.firebaseapp.com',
   ],
 };
 

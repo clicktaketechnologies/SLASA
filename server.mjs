@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 // ============================================================
-// SLASA Academy — standalone API server (development +
-// any Node host). The same app also runs as a Firebase Cloud
-// Function (functions/index.mjs) for production.
+// SLASA Academy — standalone API server (Render + any Node host)
 //
 //   node server.mjs            → http://0.0.0.0:4001
-//   API_PORT=8080 node server.mjs
+//   node server.mjs (Render)   → uses $PORT automatically
 //
-// Env (.env — see .env.example):
+// Env (.env — see .env.example; on Render set them in the
+// dashboard or render.yaml):
 //   TURSO_DATABASE_URL  libsql://slasa-slasa.aws-eu-west-1.turso.io
 //   TURSO_AUTH_TOKEN    <token>
 //   SESSION_SECRET      <random string>
-//   API_PORT            4001
+//   ALLOWED_ORIGIN      https://slasa-uk.web.app (CORS, comma-sep)
+//   PORT                set by Render — do not hardcode
+//   API_PORT            local override (default 4001)
 // ============================================================
 import { readFileSync, existsSync } from 'node:fs';
 
@@ -27,11 +28,13 @@ if (existsSync(new URL('./.env', import.meta.url))) {
 
 const { createApp, initDb } = await import('./functions/api.mjs');
 
-const PORT = parseInt(process.env.API_PORT || '4001', 10);
+// Render injects PORT (required); local dev can use API_PORT.
+// A Render service also only binds successfully on 0.0.0.0.
+const PORT = parseInt(process.env.PORT || process.env.API_PORT || '4001', 10);
 const HOST = process.env.API_HOST || '0.0.0.0';
 
 await initDb({ seed: true });
 
 createApp().listen(PORT, HOST, () => {
-  console.log(`[server] SLASA API ready on http://${HOST}:${PORT} (Turso: ${process.env.TURSO_DATABASE_URL || 'NOT SET'})`);
+  console.log(`[server] SLASA API ready on http://${HOST}:${PORT} (Turso: ${process.env.TURSO_DATABASE_URL || 'NOT SET'}, CORS: ${process.env.ALLOWED_ORIGIN || 'same-origin'})`);
 });

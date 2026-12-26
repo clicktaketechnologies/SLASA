@@ -1,12 +1,11 @@
 // ============================================================
-// Firebase Cloud Function wrapper — exposes the Turso-backed
-// Express app as an HTTPS function. firebase.json rewrites
-// /api/** here, so the site calls it same-origin.
-//
-// Deploy:  firebase deploy --only functions
-// Requires the Blaze plan.
-// Env (functions/.env or `firebase functions:secrets:set`):
-//   TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, SESSION_SECRET
+// OPTIONAL — Firebase Cloud Function wrapper.
+// Production backend runs on Render instead (root server.mjs +
+// render.yaml). Keep this file only if you ever want to host the
+// API as a Cloud Function again: it would require the Blaze plan,
+// functions/.env with Turso creds, and an /api rewrite in
+// firebase.json (currently removed — the frontend calls the
+// Render API directly; see src/lib/api.ts).
 // ============================================================
 import { onRequest } from 'firebase-functions/v2/https';
 import { createApp, initDb } from './api.mjs';

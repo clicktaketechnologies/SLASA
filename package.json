@@ -9,10 +9,14 @@
     "dev:web": "vite --port=3000 --host=0.0.0.0",
     "prebuild": "node scripts/sync-version.mjs",
     "build": "vite build",
+    "start": "node server.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "deploy": "npm run build && firebase deploy --only hosting,functions"
+    "deploy": "npm run build && firebase deploy --only hosting"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "dependencies": {
     "@libsql/client": "^0.14.0",
