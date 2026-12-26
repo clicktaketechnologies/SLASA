@@ -70,4 +70,5 @@ jobs:
 
       - name: Deployment summary
         if: always()
-        run: echo "Build finished. Deploy status: ${{ job.status }} — live at https://slasa-uk.web.app / https://hrma-de969.web.app"
+        run: |
+          echo "Build finished. Deploy status: ${{ job.status }} — live at https://slasa-uk.web.app / https://hrma-de969.web.app"
