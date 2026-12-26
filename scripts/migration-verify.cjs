@@ -11,8 +11,9 @@
 // ============================================================
 const { chromium } = require('playwright');
 
-const DB = 'ai-studio-d7321e36-2048-49dc-8d6e-a19a97d0e483';
-const PROJECT = 'hrma-de969';
+const CFG = JSON.parse(require('fs').readFileSync('./firebase-applet-config.json', 'utf-8'));
+const DB = CFG.firestoreDatabaseId || '(default)';
+const PROJECT = CFG.projectId;
 const FS = `http://127.0.0.1:8080/v1/projects/${PROJECT}/databases/${DB}/documents`;
 
 const results = [];

@@ -6,7 +6,8 @@ import firebaseConfig from '../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
 // Use the provided firestoreDatabaseId if it exists, otherwise default to '(default)'
-const databaseId = firebaseConfig.firestoreDatabaseId || '(default)';
+const databaseId =
+  (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId || '(default)';
 // Long polling works around WebSocket blocking in sandboxed iframe
 // previews (AI Studio). It is harmless on Firebase Hosting.
 export const db = initializeFirestore(app, {

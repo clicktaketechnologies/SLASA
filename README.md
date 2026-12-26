@@ -78,7 +78,7 @@ Deploying rules is an explicit action you take: `firebase deploy --only firestor
 
 ```bash
 ├── .github/workflows/          # CI/CD: build + deploy to Firebase on push to main
-├── .firebaserc                # Default Firebase project (hrma-de969)
+├── .firebaserc                # Default Firebase project (slasa-uk)
 ├── firebase.json               # Hosting + Firestore + emulators config
 ├── firestore.rules             # Hardened security rules (v2)
 ├── firestore.indexes.json      # Composite indexes
@@ -122,14 +122,14 @@ Two ways to ship (both build, type-check and deploy `hosting` + `firestore.rules
 
 ### Option A — CLI (one command)
 ```bash
-firebase login        # once, with the Google account that owns hrma-de969
+firebase login        # once, with the Google account that owns slasa-uk
 npm run deploy        # vite build + firebase deploy
 ```
 Deploys go to the **`slasa-uk`** Hosting site (`firebase.json → hosting.site`), i.e. https://slasa-uk.web.app — plus the hardened `firestore.rules` and composite indexes for the named database.
 
 ### Option B — GitHub Actions, push-to-deploy (recommended)
 1. **GitHub** (this repo): `git push origin main` after committing changes.
-2. **One-time secret**: Firebase console → Project settings → Service accounts → *Generate new private key* (project `hrma-de969`). Then GitHub repo → Settings → Secrets and variables → Actions → New repository secret: name `FIREBASE_SERVICE_ACCOUNT`, value = the whole JSON.
+2. **One-time secret**: Firebase console → Project settings → Service accounts → *Generate new private key* (project `slasa-uk`). Then GitHub repo → Settings → Secrets and variables → Actions → New repository secret: name `FIREBASE_SERVICE_ACCOUNT`, value = the whole JSON.
 3. Every push to `main` now deploys automatically via `.github/workflows/firebase-deploy.yml` (deploy is skipped gracefully until the secret is set).
 
 **Custom domain**: Firebase console → Hosting → Add custom domain (e.g. `slasa.co.uk`) — DNS CNAME to the `.web.app` host and Firebase provisions SSL automatically.

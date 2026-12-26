@@ -7,7 +7,7 @@
 #
 # One-time setup (do this once, then every `git push` deploys):
 #   1. Firebase console → Project settings → Service accounts →
-#      "Generate new private key" (project hrma-de969) → save JSON.
+#      "Generate new private key" (project slasa-uk) → save JSON.
 #   2. GitHub repo → Settings → Secrets and variables → Actions →
 #      New repository secret:
 #        Name:  FIREBASE_SERVICE_ACCOUNT
@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   build-and-deploy:
-    name: Build & deploy (hrma-de969)
+    name: Build & deploy (slasa-uk)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -66,9 +66,9 @@ jobs:
           fi
           npx --yes firebase-tools@14 deploy \
             --only hosting,firestore:rules,firestore:indexes \
-            --project hrma-de969 --non-interactive
+            --project slasa-uk --non-interactive
 
       - name: Deployment summary
         if: always()
         run: |
-          echo "Build finished. Deploy status: ${{ job.status }} — live at https://slasa-uk.web.app / https://hrma-de969.web.app"
+          echo "Build finished. Deploy status: ${{ job.status }} — live at https://slasa-uk.web.app"

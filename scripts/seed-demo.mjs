@@ -12,7 +12,12 @@
  */
 process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
 process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080';
-process.env.GCLOUD_PROJECT = 'hrma-de969';
+// Emulator project follows the app config, so seeded data lands in the
+// same project namespace the emulator-connected app reads from.
+const { readFileSync: readConfigSync } = await import('node:fs');
+process.env.GCLOUD_PROJECT = JSON.parse(
+  readConfigSync('./firebase-applet-config.json', 'utf-8')
+).projectId;
 
 // Dynamic imports so the env vars above are guaranteed to be set
 // before the Firebase SDK modules are evaluated.
