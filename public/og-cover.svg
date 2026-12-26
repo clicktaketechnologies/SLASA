@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#00247D"/>
+  <circle cx="1050" cy="80" r="180" fill="#E62739" opacity="0.15"/>
+  <circle cx="120" cy="560" r="220" fill="#FFD700" opacity="0.1"/>
+  <path d="M600 150l90 34v68c0 59-38 98-90 124-52-26-90-65-90-124v-68l90-34z" fill="#E62739"/>
+  <path d="M560 285l27 27 54-56" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="600" y="450" text-anchor="middle" font-family="Poppins, Montserrat, Arial, sans-serif" font-size="64" font-weight="700" fill="#fff">Slasa Academy</text>
+  <text x="600" y="510" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="28" fill="#B9C6E8">Ofsted-Registered Tuition in Nottingham · KS1–GCSE · 11+ · Urdu</text>
+  <text x="600" y="560" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="24" font-weight="600" fill="#FFD700">Book Your Free Assessment</text>
+</svg>

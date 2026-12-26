@@ -1,153 +1,150 @@
 # Slasa Academy 🎓
 
-Slasa Academy is a premium education and tuition center based in Nottingham, providing exceptional learning support for pupils across Key Stage 1 (KS1), Key Stage 2 (KS2), Key Stage 3 (KS3), GCSE, and specialized courses such as 11+ exam preparation and Urdu language studies.
+Slasa Academy is a premium education and tuition centre based in Nottingham, providing learning support for pupils across Key Stage 1 (KS1), Key Stage 2 (KS2), Key Stage 3 (KS3), GCSE, and specialized courses such as 11+ exam preparation and Urdu language studies.
 
-This repository houses the full-stack web application of Slasa Academy, built using React, TypeScript, Tailwind CSS, and integrated with Google Firebase (Authentication & Firestore) to support real-time data flow, lead registration, and specialized user portals.
+This repository houses the full-stack web application of Slasa Academy, built using React, TypeScript, Tailwind CSS, and integrated with Google Firebase (Authentication & Firestore) to support real-time data flow, lead registration, a free-assessment funnel, and role-based portals.
 
 ---
 
 ## 🚀 Key Features
 
 ### 🌟 Public Website
-*   **Intuitive Course Navigator**: Dynamic courses database filtering by age groups, level, or subject.
-*   **Interactive Tuition Calculator**: Instant quote generation based on educational key stages and selected study subjects.
-*   **Active Tutors & Staff Gallery**: Get to know the dedicated tutors and academic heads behind our students' success.
-*   **Visual Student Gallery**: Showcasing student achievements, art, classroom moments, and academic progress.
-*   **Pricing & Registration System**: Transparent fee structure and an integrated online registration/lead submission form.
-*   **GCSE Retakes Portal**: Dedicated guidance and streamlined sign-ups for revision courses and exam retakes.
-*   **Direct WhatsApp Chat Integration**: One-click floating support button connecting parents directly with academy coordinators.
-*   **Interactive Venue Finder**: Detailed Nottingham center location information, venue features, and contact details.
-*   **News & Academy Updates**: Up-to-date information on GCSE retakes, course registration dates, and academy updates.
+*   **Free Assessment Funnel**: `/book-assessment` — a Kip McGrath-style booking page (child details, subjects, centre/online preference, preferred time) writing straight into the `assessments` collection with honeypot + validation.
+*   **Interactive Course Explorer**: `/courses` now has a key-stage filter and reads live records from the Courses CMS, with the built-in seven programmes as fallback.
+*   **CMS-Driven Content**: dynamic pages (`/p/<slug>`), testimonials and FAQs are editable from the admin panel and render live on the public site.
+*   **Wired Forms**: contact form → `leads`; newsletter → `newsletter_subscribers`; both with validation, honeypot and GDPR consent.
+*   **SEO Foundation**: per-route titles/descriptions, Open Graph, JSON-LD (EducationalOrganization), sitemap.xml, robots.txt, favicon, canonical URLs, lazy-loaded routes and vendor chunking (initial JS cut from ~1.17 MB to ~0.41 MB + shared vendors).
+*   **Interactive Tuition Calculator**, **Tutors & Staff Gallery** (Firestore-backed), **Student Gallery**, **GCSE Retakes Portal**, **WhatsApp integration** (number now comes from Site Settings), **Venue Finder** and **News**.
+*   **Version Control & Release Management** (v2.1): every deployment is logged in an append-only `system_releases` registry with its changelog and a pre-release data snapshot; schema changes ship as atomic, idempotent, expand-and-contract migrations; visitors get a "What's New" dialog when a new version lands. See `CHANGELOG.md` v2.1.0 and `scripts/sync-version.mjs`.
 
-### 🔐 Interactive User Portals (Role-Based Dashboards)
-*   **Admin Dashboard**:
-    *   **Real-time Analytics**: Tracks student count, active leads, courses, and pending feedback.
-    *   **Lead & CMS Management**: View, filter, and contact prospective leads. Dynamically manage courses, lessons, and galleries.
-    *   **User Management**: Authorize and manage roles for teachers, students, parents, and administrative staff.
-*   **Teacher Portal**:
-    *   Manage weekly student lessons and resource materials.
-    *   Provide feedback and grading on student submissions.
-*   **Student Portal**:
-    *   Access registered courses, active lesson materials, and assignments.
-    *   Submit homework/assignments and track grading feedback.
-*   **Parent Portal**:
-    *   Track children's progress, teacher feedback, and course status.
+### 🔐 Role-Based Portals (RBAC)
+*   **Admin Panel** (`/admin`, sign-in required):
+    *   **Dashboard**: live students / leads / pending assessments / monthly revenue / outstanding fees + real audit-log activity feed.
+    *   **Leads**: full pipeline `new → contacted → booked → enrolled → lost / archived`, search, staff assignment, internal notes, CSV export.
+    *   **Assessments**: free-assessment bookings, scheduling, status flow, one-click convert-to-student, CSV export.
+    *   **Students**: CRUD profiles, parent contacts, subjects, status, notes, CSV export.
+    *   **Tutors & Staff**: staff directory CRUD (powers the public `/staff` page) with subjects, availability, DBS flag, visibility.
+    *   **Schedule**: session booking with weekly recurrence, online meeting links, attendance marking (present/absent/late/excused), teacher scope.
+    *   **Payments**: fee records with paid/pending/overdue (auto-overdue), revenue tiles, mark-paid, CSV export.
+    *   **Courses CMS**, **Content CMS** (pages / testimonials / FAQs), **Feedback moderation**, **Users & Roles**, **Settings** (site details, announcement, socials, SEO, notification templates, audit log).
+    *   **Versions & Releases** (v2.1): release registry & changelog timeline, publish new versions with pre-release snapshots, compare/diff between versions, read-only time-travel preview of any previous release, JSON snapshot downloads, guarded safe rollback and the atomic schema migration engine. Publishing/rollback are super-admin-only.
+*   **Teacher Portal**: lessons, own sessions, students.
+*   **Student Portal** and **Parent Portal**: lessons, submissions, feedback.
 
 ---
 
-## 🗝️ Admin Portal & Access Credentials
+## 🗝️ Admin Portal Access
 
-To access the administrative dashboards, CMS settings, or student/parent/teacher portals, navigate to the **Login Portal**:
-*   **Login Page Link**: [Slasa Academy Login Portal](https://ais-pre-o2mvvxjw22god2d5ototxi-56455435001.asia-east1.run.app/login)
-*   **Integrated Sub-Dashboard Path**: `/admin` (handles adaptive views automatically based on your user profile's role).
+Navigate to **`/login`** on the deployed site.
 
-### 🔑 Authentication Details
+*   **Owner (super_admin)**: sign in with the Google account `clicktaketechnologies@gmail.com` — it bootstraps itself as `super_admin` on first sign-in (mirrored in Firestore rules).
+*   **Everyone else**: public sign-up creates `student`/`parent` accounts only. Staff, teacher and admin roles are granted by a super_admin in **Users & Roles**.
+*   ⚠️ **The public demo-account seeder from v1 has been removed.** Anyone could previously click a button and provision `admin@example.com / password123` as a live super_admin — see the security notes below.
 
-You can access and verify any role inside the academy application using either of the following standard approaches:
+### Local demo (safe — Firebase Emulator Suite)
+```bash
+npm run emulators      # auth :9099, firestore :8080
+npm run seed:demo      # seeds demo users, leads, students, payments…
+npm run dev:emulators  # app on :3000 connected to the emulators
+```
+Demo logins (emulator only): `admin@example.com`, `staff@example.com`, `teacher@example.com`, `student@example.com`, `parent@example.com` — password `password123`.
 
-#### Method A: Multi-Role Demo Accounts (Instantly Seeded)
-To facilitate rapid testing, verification, and evaluation of role-based portals, we have fully integrated automated, self-healing demo accounts. Click any of the **Quick Verify** cards on the login page to instantly provision, seed, and log in:
-1.  **Super Admin**: `admin@example.com` / `password123`
-2.  **Teacher Portal**: `teacher@example.com` / `password123`
-3.  **Student Portal**: `student@example.com` / `password123`
-4.  **Parent Portal**: `parent@example.com` / `password123`
+---
 
-#### Method B: Direct Owner Auto-Admin Bypass
-*   **Admin Email**: `clicktaketechnologies@gmail.com`
-*   **Assigned Role**: `super_admin`
-*   **How to Activate**: Click the **Owner Auto-Admin** button on the login screen, or sign in via **Google Account** using your admin email address. The application automatically registers you as a permanent `super_admin` in Firebase Auth and Firestore.
+## 🔒 Security Notes (v2 hardening — please review before deploying rules)
 
-#### Method C: Self-Registration (Other Users / Verification)
-Anyone can create a clean, independent account using the **Sign Up** tab:
-1.  Select **Sign Up** on the login portal.
-2.  Provide a **Full Name**, **Email Address**, and a secure **Password**.
-3.  Select your desired **Role** (Student, Parent, Teacher, or Staff).
-4.  Submit to instantly register your profile in Firebase Auth and Firestore. You will be redirected directly to your secure `/admin` workspace.
+1.  **Self-service privilege escalation closed**: v1 Firestore rules let any authenticated user create their own profile with `role: "super_admin"`. Now public sign-up may only create `student`/`parent`.
+2.  **Demo super-admin seeder removed** from the login page (it wrote to the live database).
+3.  **Public writes are schema-validated** in `firestore.rules`: `leads`, `assessments`, `feedbacks` and `newsletter_subscribers` enforce required keys, allowed keys, e-mail format, field sizes and server-side `createdAt`.
+4.  **super_admin tier is protected**: only super_admins (or the owner bootstrap e-mail) can grant or modify the role.
+5.  **`news` is now publicly readable** (the v1 catch-all denied it, which forced the mock-articles fallback on the News page).
+6.  **Console PII leak fixed**: `handleFirestoreError` no longer dumps e-mails/provider data to the console.
+7.  Dead server-side dependencies (`express`, `dotenv`, `@google/genai`) and the `GEMINI_API_KEY` build define were removed.
+
+Deploying rules is an explicit action you take: `firebase deploy --only firestore:rules,firestore:indexes`. New collections (`assessments`, `students`, `sessions`, `payments`, `audit_log`, `settings`, `testimonials`, `faqs`, `notification_templates`, `newsletter_subscribers`) are covered by the new rules and `firestore.indexes.json`.
 
 ---
 
 ## 🛠️ Technology Stack
 
-*   **Frontend**: React 18, Vite (for ultra-fast builds), TypeScript (for strict type-safety), Framer Motion (for polished, smooth UI animations).
-*   **Styling**: Tailwind CSS (fully customized theme colors and modern fluid layout utilities).
+*   **Frontend**: React 19, Vite 6, TypeScript, react-router-dom 7 (lazy routes), Framer Motion (motion).
+*   **Styling**: Tailwind CSS 4 with the SLASA theme (UK royal blue / red / gold).
 *   **Icons**: Lucide React.
-*   **Backend & Persistence**: 
-    *   **Firebase Firestore**: Real-time cloud-hosted NoSQL database.
-    *   **Firebase Authentication**: Secure user login and role assignment.
-    *   **Firestore Security Rules**: Hardened database schema and permission matrices to ensure maximum privacy of student/parent data.
+*   **Backend**: Firebase Authentication + Firestore with hardened security rules, composite indexes and the Emulator Suite for local development.
 
 ---
 
 ## 📦 Directory Structure
 
 ```bash
-├── firebase-blueprint.json    # Initial Firestore database schema
-├── firestore.rules            # Hardened Firestore security rules
-├── firebase-applet-config.json# Firebase environment configuration
-├── src/
-│   ├── admin/                 # Admin, CMS, and Role-specific Dashboards
-│   ├── components/            # Shared UI components (Navbar, Footer, etc.)
-│   ├── pages/                 # Public pages (Home, About, Tuition, Courses, contact, etc.)
-│   ├── firebase.ts            # Firebase initialization & global error handlers
-│   ├── types.ts               # Strict TypeScript definitions
-│   └── App.tsx                # Main Router and entry layout
-└── package.json               # Scripts and dependency manifests
+├── .github/workflows/          # CI/CD: build + deploy to Firebase on push to main
+├── .firebaserc                # Default Firebase project (hrma-de969)
+├── firebase.json               # Hosting + Firestore + emulators config
+├── firestore.rules             # Hardened security rules (v2)
+├── firestore.indexes.json      # Composite indexes
+├── firebase-applet-config.json# Firebase web app credentials
+├── public/                     # robots.txt, sitemap.xml, favicon, og-cover, version.json
+├── scripts/seed-demo.mjs       # Emulator demo data seeder
+└── src/
+    ├── admin/                  # Admin panel (RBAC pages + shared UI)
+    ├── components/             # Navbar, Footer, TuitionCalculator…
+    ├── context/AuthContext.tsx # Auth + role state
+    ├── hooks/                  # useSiteSettings, usePageMeta
+    ├── lib/                    # format/CSV helpers, audit logging
+    ├── pages/                  # Public pages incl. BookAssessment, DynamicPage
+    ├── versioning/             # MigrationManager, snapshots, preview mode, client sync
+    ├── firebase.ts             # Firebase init (emulator-aware)
+    ├── types.ts                # Domain types
+    └── App.tsx                 # Router, lazy loading, SEO map, guards
 ```
 
 ---
 
 ## ⚙️ Setup and Installation
 
-### 1. Prerequisites
-Make sure you have Node.js (v18 or higher) installed on your system.
-
-### 2. Clone the Repository
-```bash
-git clone https://github.com/clicktaketechnologies/SLASA.git
-cd SLASA
-```
-
-### 3. Install Dependencies
 ```bash
 npm install
+npm run dev            # local dev server on :3000
+npm run build          # production build to dist/
+npm run lint           # TypeScript check
+npm run deploy         # build + firebase deploy (hosting, rules, indexes)
 ```
 
-### 4. Setup Environment Config
-Create or edit your Firebase configuration inside `firebase-applet-config.json` with your real Firebase web app credentials:
-```json
-{
-  "projectId": "YOUR_PROJECT_ID",
-  "appId": "YOUR_APP_ID",
-  "apiKey": "YOUR_API_KEY",
-  "authDomain": "YOUR_AUTH_DOMAIN",
-  "firestoreDatabaseId": "(default)",
-  "storageBucket": "YOUR_STORAGE_BUCKET",
-  "messagingSenderId": "YOUR_SENDER_ID"
-}
-```
-
-### 5. Running the Application locally
-Launch the development server on port 3000:
-```bash
-npm run dev
-```
-
-### 6. Building for Production
-Bundle the optimized static files into the `dist/` directory:
-```bash
-npm run build
-```
+Firebase credentials live in `firebase-applet-config.json`. To point the app at your own project, replace that file's contents (see v1 README instructions).
 
 ---
 
-## 🔒 Security & Rules Deploy
+## 🌍 Production Deployment
 
-To deploy or secure your Firestore database, compile and push the `firestore.rules`:
+**You do NOT need Render, Vercel, Heroku or any server.** The entire backend is Firebase (Authentication + Firestore with security rules) and the frontend is a static SPA — Firebase Hosting serves it with free SSL + CDN on `*.web.app`. There is no Node/Express server to host anywhere.
+
+Two ways to ship (both build, type-check and deploy `hosting` + `firestore.rules` + `firestore.indexes`):
+
+### Option A — CLI (one command)
 ```bash
-firebase deploy --only firestore:rules
+firebase login        # once, with the Google account that owns hrma-de969
+npm run deploy        # vite build + firebase deploy
+```
+Deploys go to the **`slasa-uk`** Hosting site (`firebase.json → hosting.site`), i.e. https://slasa-uk.web.app — plus the hardened `firestore.rules` and composite indexes for the named database.
+
+### Option B — GitHub Actions, push-to-deploy (recommended)
+1. **GitHub** (this repo): `git push origin main` after committing changes.
+2. **One-time secret**: Firebase console → Project settings → Service accounts → *Generate new private key* (project `hrma-de969`). Then GitHub repo → Settings → Secrets and variables → Actions → New repository secret: name `FIREBASE_SERVICE_ACCOUNT`, value = the whole JSON.
+3. Every push to `main` now deploys automatically via `.github/workflows/firebase-deploy.yml` (deploy is skipped gracefully until the secret is set).
+
+**Custom domain**: Firebase console → Hosting → Add custom domain (e.g. `slasa.co.uk`) — DNS CNAME to the `.web.app` host and Firebase provisions SSL automatically.
+
+---
+
+## 🧪 Local Demo with the Emulator
+
+```bash
+npm run emulators       # terminal 1: firebase emulators:start
+npm run seed:demo       # terminal 2: seeds rich demo data
+npm run dev:emulators   # terminal 3: Vite dev server wired to emulators
 ```
 
-The database is structured to deny unauthorized public writes, securing all sensitive leads, user accounts, and lesson materials behind verified role verification checks (such as `isAdmin()` or `isTeacher()`).
+The seeding script never touches production — it only runs with the emulator host env vars.
 
 ---
 

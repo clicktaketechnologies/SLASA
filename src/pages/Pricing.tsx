@@ -10,14 +10,15 @@ import { Link } from 'react-router-dom';
 import { TESTIMONIALS } from '../constants';
 
 const Pricing = () => {
-  const [billingCycle, setBillingCycle] = useState<'centre' | 'online'>('centre');
+  const [billingCycle, setBillingCycle] = useState<'group' | 'onetoone'>('group');
 
   const pricingPlans = {
-    centre: [
+    group: [
       {
-        id: '1hr-centre',
-        title: '1 Hour A Week',
-        price: '85',
+        id: 'group-2hr',
+        title: '2 Hours a Week',
+        subtitle: 'Group Lesson',
+        price: '30',
         desc: 'Classes set in ability',
         features: ['Weekly Feedback', 'Following school syllabus', '10% Sibling Discount'],
         cta: 'Book Assessment',
@@ -25,76 +26,83 @@ const Pricing = () => {
         iconColor: 'text-primary'
       },
       {
-        id: '2hr-centre',
-        title: '2 Hours A Week',
-        price: '155',
-        desc: 'Classes set in ability',
-        features: ['Weekly Feedback', 'Following school syllabus', '10% Sibling Discount'],
-        cta: 'Book Assessment',
-        color: 'bg-primary/5 border-primary/10',
-        iconColor: 'text-secondary',
-        highlight: true
-      },
-      {
-        id: '3hr-centre',
-        title: '3 Hours A Week',
-        price: '200',
+        id: 'group-4hr',
+        title: '4 Hours a Week',
+        subtitle: 'Group Lesson',
+        price: '50',
         desc: 'Classes set in ability',
         features: ['Weekly Feedback', 'Following school syllabus', '10% Sibling Discount'],
         cta: 'Book Assessment',
         color: 'bg-accent-yellow/5 border-accent-yellow/10',
-        iconColor: 'text-accent-yellow'
+        iconColor: 'text-accent-yellow',
+        highlight: true
       },
       {
-        id: '4hr-centre',
-        title: '4 Hours A Week',
-        price: '250',
-        desc: 'Classes set in ability',
+        id: '11plus-2hr',
+        title: '11+ 2 Hours a Week',
+        subtitle: 'Group Lesson',
+        price: '40',
+        desc: 'Grammar school entrance preparation',
+        features: ['Weekly Feedback', 'Following school syllabus', '10% Sibling Discount'],
+        cta: 'Book Assessment',
+        color: 'bg-primary/5 border-primary/10',
+        iconColor: 'text-primary'
+      },
+      {
+        id: '11plus-4hr',
+        title: '11+ 4 Hours a Week',
+        subtitle: 'Group Lesson',
+        price: '70',
+        desc: 'Intensive grammar school preparation',
         features: ['Weekly Feedback', 'Following school syllabus', '10% Sibling Discount'],
         cta: 'Book Assessment',
         color: 'bg-accent-green/5 border-accent-green/10',
         iconColor: 'text-secondary'
       }
     ],
-    online: [
+    onetoone: [
       {
-        id: '1hr-online',
-        title: '1 Hour A Week',
-        price: '120',
-        desc: '£28 per hour (One to One)',
+        id: '121-1hr',
+        title: '1 Hour a Week',
+        subtitle: 'One 2 One Lesson',
+        price: '40',
+        desc: 'Personal one-to-one tuition',
         features: ['Weekly Feedback', 'Following school syllabus', 'Dedicated Tutor'],
-        cta: 'Book Online Trial',
+        cta: 'Book Assessment',
         color: 'bg-primary/5 border-primary/10',
         iconColor: 'text-primary'
       },
       {
-        id: '2hr-online',
-        title: '2 Hours A Week',
-        price: '220',
-        desc: '£25 per hour (One to One)',
+        id: '121-2hr',
+        title: '2 Hours a Week',
+        subtitle: 'One 2 One Lesson',
+        price: '70',
+        desc: 'Personal one-to-one tuition',
         features: ['Weekly Feedback', 'Following school syllabus', 'Dedicated Tutor'],
-        cta: 'Book Online Trial',
+        cta: 'Book Assessment',
         color: 'bg-primary/5 border-primary/10',
         iconColor: 'text-secondary',
         highlight: true
       },
       {
-        id: '3hr-online',
-        title: '3 Hours A Week',
-        price: '305',
-        desc: '£23 per hour (One to One)',
+        id: 'alevel-1hr',
+        title: 'A Level 1 Hour a Week',
+        subtitle: 'One 2 One Lesson',
+        price: '50',
+        desc: 'Sixth-form subject specialists',
         features: ['Weekly Feedback', 'Following school syllabus', 'Dedicated Tutor'],
-        cta: 'Book Online Trial',
+        cta: 'Book Assessment',
         color: 'bg-accent-yellow/5 border-accent-yellow/10',
         iconColor: 'text-accent-yellow'
       },
       {
-        id: '4hr-online',
-        title: '4 Hours A Week',
-        price: '390',
-        desc: '£22 per hour (One to One)',
+        id: 'alevel-2hr',
+        title: 'A Level 2 Hours a Week',
+        subtitle: 'One 2 One Lesson',
+        price: '90',
+        desc: 'Sixth-form subject specialists',
         features: ['Weekly Feedback', 'Following school syllabus', 'Dedicated Tutor'],
-        cta: 'Book Online Trial',
+        cta: 'Book Assessment',
         color: 'bg-accent-green/5 border-accent-green/10',
         iconColor: 'text-secondary'
       }
@@ -140,15 +148,15 @@ const Pricing = () => {
             transition={{ delay: 0.2 }}
             className="text-white/80 text-xl md:text-2xl max-w-3xl mx-auto mb-12 leading-relaxed font-medium"
           >
-            Choose the perfect plan for KS1 to GCSE, 11+ & Urdu courses.
+            English, Maths and Science tuition — KS1 to A Level. Group lessons and one-to-one tuition, starting with a free initial assessment and feedback.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
           >
-            <Link to="/registration" className="btn-secondary px-12 py-6 text-xl shadow-2xl shadow-secondary/30">
-              Book Free Trial
+            <Link to="/book-assessment" className="btn-secondary px-12 py-6 text-xl shadow-2xl shadow-secondary/30">
+              Book Free Assessment
             </Link>
           </motion.div>
         </div>
@@ -199,10 +207,10 @@ const Pricing = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
-              { icon: Star, title: 'Free trial session', desc: 'Experience our tuition before you commit.' },
-              { icon: Clock, title: 'Cancel anytime', desc: 'No long-term contracts or hidden fees.' },
-              { icon: CreditCard, title: 'No joining fee', desc: 'Start your journey without upfront costs.' },
-              { icon: LayoutGrid, title: 'Flexible plans', desc: 'Switch between plans as your needs change.' }
+              { icon: Star, title: 'Free Initial Assessment', desc: 'Free initial assessment and feedback before you commit.' },
+              { icon: Clock, title: 'One Month Notice', desc: 'One month notice required to cancel the sessions.' },
+              { icon: CreditCard, title: '£25 Registration Fee', desc: 'One-off fee covering note books, revision books and practice papers.' },
+              { icon: LayoutGrid, title: 'Flexible Plans', desc: 'Switch between plans as your needs change.' }
             ].map((item, i) => (
               <div key={i} className="bg-white p-10 rounded-[3rem] shadow-sm border border-primary/10 text-center group hover:shadow-xl transition-all">
                 <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mx-auto mb-8 group-hover:scale-110 transition-transform">
@@ -225,16 +233,16 @@ const Pricing = () => {
             {/* Tabs */}
             <div className="inline-flex bg-primary/10 p-2 rounded-[2rem] mb-12">
               <button 
-                onClick={() => setBillingCycle('centre')}
-                className={`px-10 py-4 rounded-full text-sm font-black transition-all ${billingCycle === 'centre' ? 'bg-primary text-white shadow-xl shadow-primary/20' : 'text-primary/60 hover:text-primary/80'}`}
+                onClick={() => setBillingCycle('group')}
+                className={`px-10 py-4 rounded-full text-sm font-black transition-all ${billingCycle === 'group' ? 'bg-primary text-white shadow-xl shadow-primary/20' : 'text-primary/60 hover:text-primary/80'}`}
               >
-                Centre-Based
+                Group Lessons
               </button>
               <button 
-                onClick={() => setBillingCycle('online')}
-                className={`px-10 py-4 rounded-full text-sm font-black transition-all ${billingCycle === 'online' ? 'bg-secondary text-white shadow-xl shadow-secondary/20' : 'text-primary/60 hover:text-primary/80'}`}
+                onClick={() => setBillingCycle('onetoone')}
+                className={`px-10 py-4 rounded-full text-sm font-black transition-all ${billingCycle === 'onetoone' ? 'bg-secondary text-white shadow-xl shadow-secondary/20' : 'text-primary/60 hover:text-primary/80'}`}
               >
-                One to One Online
+                One to One
               </button>
             </div>
           </div>
@@ -244,16 +252,22 @@ const Pricing = () => {
               <div key={plan.id} className={`rounded-[3rem] border p-10 flex flex-col h-full transition-all hover:shadow-2xl ${plan.color} ${plan.highlight ? 'ring-4 ring-primary/20 border-primary' : ''}`}>
                 <div className="mb-8">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-2xl font-black text-primary tracking-tight">{plan.title}</h3>
+                    <h3 className="text-2xl font-black text-primary tracking-tight leading-tight">{plan.title}</h3>
                     <div className="bg-white p-2 rounded-lg shadow-sm">
                       <Zap className={plan.iconColor} size={20} />
                     </div>
                   </div>
+                  <span className="inline-block bg-secondary/10 text-secondary text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full mb-4">
+                    {plan.subtitle}
+                  </span>
                   <p className="text-primary/60 text-sm font-medium leading-relaxed mb-6">{plan.desc}</p>
                   
-                  <div className="flex items-baseline space-x-1 mb-6">
-                    <span className="text-5xl font-black text-primary">£{plan.price}</span>
-                    <span className="text-primary/40 font-bold text-lg">/month</span>
+                  <div className="mb-6">
+                    <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-primary/50 mb-1">Prices start from</span>
+                    <div className="flex items-baseline space-x-1">
+                      <span className="text-5xl font-black text-primary">£{plan.price}</span>
+                      <span className="text-primary/40 font-bold text-lg">/week</span>
+                    </div>
                   </div>
                 </div>
 
@@ -266,17 +280,15 @@ const Pricing = () => {
                   ))}
                 </div>
 
-                <Link to="/registration" className={`w-full py-5 rounded-2xl font-black text-center transition-all ${billingCycle === 'centre' ? 'bg-primary text-white hover:opacity-90' : 'bg-secondary text-white hover:opacity-90'} shadow-xl shadow-black/5`}>
+                <Link to="/book-assessment" className={`w-full py-5 rounded-2xl font-black text-center transition-all ${billingCycle === 'group' ? 'bg-primary text-white hover:opacity-90' : 'bg-secondary text-white hover:opacity-90'} shadow-xl shadow-black/5`}>
                   {plan.cta}
                 </Link>
               </div>
             ))}
           </div>
-          {billingCycle === 'centre' && (
-            <p className="text-center mt-12 text-primary/60 font-medium italic">
-              Note: Prices can vary depending on a location/branch.
-            </p>
-          )}
+          <p className="text-center mt-12 text-primary/60 font-medium italic">
+            Note: Prices can vary depending on a location/branch.
+          </p>
         </div>
       </section>
 
@@ -391,7 +403,7 @@ const Pricing = () => {
                     { title: 'Sibling Discount', desc: 'Save 10% on fees for each additional child enrolled.' },
                     { title: 'Multi-Course Offer', desc: 'Special rates when you enroll in 3 or more subjects.' },
                     { title: 'Flexible Payments', desc: 'Monthly membership model with no long-term contracts.' },
-                    { title: 'Free Trial Available', desc: 'Start with a zero-cost assessment and trial session.' }
+                    { title: 'Free Initial Assessment', desc: 'Start with a free initial assessment and feedback from a qualified teacher.' }
                   ].map((item, i) => (
                     <div key={i} className="flex items-start space-x-4">
                       <div className="bg-accent-yellow/10 p-2 rounded-lg mt-1">
@@ -465,8 +477,9 @@ const Pricing = () => {
           <div className="space-y-4">
             {[
               { q: 'When do I pay?', a: 'Fees are collected monthly in advance via secure direct debit or card payment.' },
-              { q: 'Is there a contract?', a: 'No, we operate on a flexible monthly membership basis. You can cancel at any time with 30 days notice.' },
-              { q: 'Can I cancel anytime?', a: 'Yes, we believe in our quality and don\'t need to lock you into long-term contracts.' },
+              { q: 'Is there a contract?', a: 'No long-term contracts — one month notice is required to cancel the sessions.' },
+              { q: 'Can I cancel anytime?', a: 'Yes, with one month notice. There are no long-term contracts or hidden fees.' },
+              { q: 'Is there a registration fee?', a: 'A one-off £25 registration fee covers note books, revision books and practice papers.' },
               { q: 'What\'s included in the price?', a: 'The price includes weekly sessions, all learning materials, and regular progress reports.' },
               { q: 'Do you offer sibling discounts?', a: 'Yes, we offer a 10% discount for each additional child from the same family.' }
             ].map((faq, i) => (

@@ -1,0 +1,73 @@
+# ============================================================
+# SLASA Academy — push-to-deploy pipeline
+#
+# On every push to `main` (or manual dispatch):
+#   1. install + type-check + production build
+#   2. deploy to Firebase Hosting (live) + Firestore rules & indexes
+#
+# One-time setup (do this once, then every `git push` deploys):
+#   1. Firebase console → Project settings → Service accounts →
+#      "Generate new private key" (project hrma-de969) → save JSON.
+#   2. GitHub repo → Settings → Secrets and variables → Actions →
+#      New repository secret:
+#        Name:  FIREBASE_SERVICE_ACCOUNT
+#        Value: (paste the whole service-account JSON)
+#   3. Push to main — done.
+#
+# The deploy step is skipped gracefully (build/type-check still run)
+# while the secret is not set, so you can enable deploys whenever
+# you are ready.
+# ============================================================
+name: Deploy to Firebase
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: firebase-live-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build & deploy (hrma-de969)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check (tsc --noEmit)
+        run: npm run lint
+
+      - name: Production build (syncs version.json)
+        run: npm run build
+
+      - name: Write service account key
+        run: echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > "$RUNNER_TEMP/sa.json"
+
+      - name: Deploy hosting + Firestore rules + indexes
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ "$FIREBASE_SERVICE_ACCOUNT" = "null" ]; then
+            echo "::warning::FIREBASE_SERVICE_ACCOUNT secret is not set — skipping deploy (build + type-check passed)."
+            exit 0
+          fi
+          npx --yes firebase-tools@14 deploy \
+            --only hosting,firestore:rules,firestore:indexes \
+            --project hrma-de969 --non-interactive
+
+      - name: Deployment summary
+        if: always()
+        run: echo "Build finished. Deploy status: ${{ job.status }} — live at https://slasa-uk.web.app / https://hrma-de969.web.app"

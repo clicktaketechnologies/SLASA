@@ -1,0 +1,151 @@
+# Changelog
+
+## v2.2.0 — Website Content, Branding & Pricing Update (2026-12-25)
+
+Content release driven by the owner's annotated notes: repositioning, honest claims, correct contact details and the real lesson pricing.
+
+### 🏷️ Branding & positioning
+- Hero repositioned: pill now reads **"English, Maths and Science Tuition Centre"** with **"KS1 to A Level"** as the headline strapline (was "Ofsted Registered: 2864735" + "KS1 to GCSE | 11+ | Urdu Language"), followed by the new programme description in white: *"The SLASA Tuition Centre programme is a structured and targeted intervention programme designed to accelerate academic progress in English, Maths and Science."*
+- **Bigger logo with "Est. 2007"** across the navbar (desktop + mobile menu) and footer; About page stats updated to "Est. 2007 — 19+ Years of Excellence" (was "since 2014 / 10+ years").
+- **"Book Free Assessment" hero button now has the red (brand) border**; "View Courses" stays white-outline.
+- **Removed the "40k+ Students Taught" claim** (hero floating badge and Proven Results stats — replaced with "19+ Years of Excellence").
+
+### 📘 New SLASA Programme section (blue background, as requested)
+- Replaces the old "Why Students Love Us" section on the homepage.
+- Programme description banner + three real centre photos with red borders: **Excellence in English · Mastering Mathematics · Success in Science** (served from `/public/images/`, extracted from the owner's notes deck).
+
+### 💷 Real pricing (all "prices start from", per week)
+- **Group Lessons**: 2 hrs/week £30 · 4 hrs/week £50 · 11+ 2 hrs/week £40 · 11+ 4 hrs/week £70.
+- **One to One**: 1 hr/week £40 · 2 hrs/week £70 · A Level 1 hr/week £50 · A Level 2 hrs/week £90.
+- Tabs renamed "Group Lessons" / "One to One"; plan CTAs now go to the free assessment funnel.
+- **New A Level programme** added to the course catalogue (constants, homepage grid, navbar dropdown, footer links, courses explorer filter, demo seed).
+- Tuition calculator updated to the new hourly rates and now shows weekly + monthly estimates.
+
+### ✅ Honest terms ("You're in Control")
+- Free trial session → **"Free Initial Assessment and feedback"**.
+- Cancel anytime → **"One month notice required to cancel the sessions"**.
+- No joining fee → **"£25 Registration Fee — covers note books, revision books and practice papers"**.
+- Flexible plans card unchanged (confirmed correct by the owner).
+- Pricing FAQ aligned (one month notice, registration fee question added).
+
+### 📍 Free assessment on every page
+- New "Book a Free Assessment" pill in the top bar on every page (desktop), alongside the navbar CTA, mobile sticky bar and footer link.
+
+### 🐛 Fixes
+- **Postcode corrected to NG7 7FY** in all 10 locations (settings defaults, footer/contact/venue/FAQ/privacy/courses pages, Google Maps embed, JSON-LD, demo seed — was "NC7 7FY").
+- SEO metadata (titles, descriptions, OG/Twitter, JSON-LD price range + founding date) aligned with the new positioning; About page founding year corrected.
+- Admin flash notifications (Versions & Releases) no longer vanish instantly when two actions complete close together (e.g. publishing a release then capturing a snapshot) — the auto-dismiss timer is now reset with each new flash.
+
+### 🔄 Release process
+- This release is registered in the version-control system as **v2.2.0** (schema unchanged at 3). Publish it from **Admin → Versions & Releases → Publish** (auto-suggested version is v2.2.0) to create the release record + pre-release snapshot.
+
+## v2.1.0 — Version Control, Safe Migrations & Release Management (2026-12-18)
+
+Enterprise-grade version control across the whole stack: a persistent release registry, zero-data-loss schema migrations, automated snapshots, read-only time-travel preview, safe rollback and a dedicated **Versions & Releases** page in the admin panel.
+
+### 🧭 New: Versions & Releases admin page (`/admin/versions`)
+- **Current Live Version hero card**: active version, schema version, deployment info, registry↔build sync health, migration status and a one-click **Create Manual Snapshot** action.
+- **Publish / Log New Version modal**: semver version (auto-suggested bump), title, release type, dynamically addable **New Features** / **Bug Fixes** / **Breaking Changes** bullets, automatic pre-release snapshot and registry publish.
+- **Version history timeline & changelog accordion**: every release with type/status/LIVE badges, deployed-by and date, git tag, snapshot chip (id + size) and categorized changelog lists (`+` features, `✓` fixes, `!` breaking).
+- **Per-version actions**: **Preview** (read-only time-travel), **Download Snapshot** (JSON backup), **Compare** (diff vs the previous release), **Rollback** (guarded) — publish/rollback are super-admin-only, enforced in Firestore rules.
+- **Migration Engine & Storage Health panel**: schema progression, recent migration log, storage-isolation and rollback-policy notes, plus a manual **Run Migrations** button.
+
+### 🗄️ New collections (registry & safety)
+- `system_releases` — append-only release registry (version, schema_version, title, type, changelogs, feature flags, snapshot ref, git tag, is_active, status, deployed_by/at). Publicly readable (drives the "What's New" dialog); writes are super-admin-gated and version keys are immutable.
+- `system_snapshots` (+ `chunks` subcollection) — full content/config snapshots with metadata, byte size, per-collection doc counts and checksum; payloads above 750 KB are chunked. Stored in Firestore (cloud) — never inside `dist/` — so redeployments cannot wipe them.
+- `system_config/app_state` — live runtime registry (app_version, schema_version, latest release/snapshot, migration status, lock).
+- `system_migrations` — append-only migration log (from/to schema, duration, docs touched, actor, notes, errors).
+
+### 🔁 Zero-data-loss migrations (MigrationManager)
+- **Expand-and-contract contract**: migrations only ADD missing keys with safe defaults via merge writes — never delete, overwrite-with-loss or rename. Fully idempotent: re-running on migrated data touches nothing.
+- **Atomic**: each migration's writes + the `schema_version` bump commit in a single Firestore transaction (all-or-nothing). Read phase runs outside the transaction (web SDK transactions cannot read queries).
+- **Auto-runs on app initialisation** for super admins (and on demand from the Versions page); a lock field in `app_state` prevents concurrent runs (auto-expires after 5 minutes).
+- **Automatic pre-migration snapshot** before the first pending migration; failures roll back atomically and are surfaced on the Versions page.
+- Ships with `migrateV1ToV2` (admin-panel defaults injection) and `migrateV2ToV3` (registry bootstrap + auto-registration of the running build).
+
+### 📸 Snapshots & version switching
+- Snapshot scope: full capture of content/config collections (`settings`, `courses`, `pages`, `staff`, `testimonials`, `faqs`, `news`, `notification_templates`) + doc counts for operational collections. Operational records (leads/students/payments…) are deliberately never touched by a rollback.
+- **Pre-update auto-snapshots**: `pre_release`, `pre_migration` and `pre_rollback` triggers plus manual snapshots; JSON download of any snapshot.
+- **Read-only Time-Travel Preview**: any previous release can be previewed in a sandboxed session — persistent top banner ("Previewing Version vX — Read-Only Snapshot Mode — Exit to Live Version"), data-driven views (site settings, announcement, snapshot explorer) served from the snapshot, all versioning writes blocked.
+- **Safe rollback**: automatic safety snapshot of the current state first; snapshot docs are upserted; docs created after the snapshot are flagged `archivedAfterRollback` (hidden, never deleted); registry flags flipped (`rolled_back` / `deployed`); type-to-confirm guardrail in the UI.
+
+### 🔄 Smart client sync
+- `/version.json` manifest (auto-generated from `src/versioning/version.ts` by the `prebuild` script; served `no-store` on Firebase Hosting).
+- On boot, clients compare the manifest against `localStorage['slasa:v2.1:app_version']`; on a new deployment they clear stale UI/Service-Worker caches only (Firebase Auth persistence untouched) and show a non-intrusive **"New Update Available (vX) — What's New"** dialog with the changelog, then reload cleanly.
+
+### 🔐 Rules & security
+- New validated match blocks for `system_releases`, `system_snapshots` (+chunks), `system_config`, `system_migrations` following the v2 hardening style (key-set validation, super-admin gates, append-only semantics).
+- Snapshot reads are admin-only; the public changelog (`system_releases`, `system_config/app_state`) exposes metadata only, never PII.
+
+### 🛠️ Tooling
+- `scripts/sync-version.mjs` (`npm run prebuild`) keeps `public/version.json` in sync with the compiled version.
+- `scripts/seed-demo.mjs` now seeds the full version-control registry (3 releases, 2 snapshots, app_state, migration log) and bootstraps the first super admin through the emulator owner API.
+- Verification suites: `scripts/version-verify.cjs` (50 checks) and `scripts/migration-verify.cjs` (9 checks) against the emulator.
+
+### 🚀 Deployment targeting
+- `firebase.json` now pins `firestore.database` to the app's named database, so `firebase deploy --only firestore:rules,firestore:indexes` ships rules and indexes to the database the app actually reads and writes (previously they would have landed on `(default)` only).
+
+## v2.0.0 — Audit, Gap Fill & Admin Panel (2026-12-17)
+
+Full code audit, competitor gap analysis (Kip McGrath, Explore Learning) and a production-ready admin panel, delivered as a single patch.
+
+### 🔐 Critical security fixes
+- **Closed privilege escalation**: Firestore rules no longer allow self-registered users to grant themselves `staff`/`teacher`/`admin`/`super_admin` roles. Public sign-up is limited to `student`/`parent`; higher roles are granted by super_admins only.
+- **Removed the public demo-account seeder** (`src/pages/Login.tsx`): v1 provisioned `admin@example.com`/`password123` as a live super_admin from the public login page.
+- **Removed "Owner Auto-Admin" one-click button**; the owner Google sign-in bootstrap remains and is mirrored in rules.
+- **Schema-validated public writes** (`firestore.rules`): `leads`, `assessments`, `feedbacks`, `newsletter_subscribers` now enforce key sets, e-mail format, string sizes and server timestamps. The `isValidLead` helper existed in v1 but was never used.
+- **super_admin tier protection**: only super_admin (or owner bootstrap) can grant/touch super_admin docs.
+- **`news` collection made publicly readable** — the v1 catch-all deny forced the News page to permanently show fabricated articles.
+- **PII console leak fixed** (`src/firebase.ts`): error handler no longer logs e-mails and auth provider data; connection probe runs in dev only.
+- Removed unused server dependencies from the client bundle manifest: `express`, `@types/express`, `dotenv`, `@google/genai`; removed the `GEMINI_API_KEY` build define from `vite.config.ts`.
+
+### 🧭 New: free assessment funnel (competitor gap)
+- New page `src/pages/BookAssessment.tsx` (`/book-assessment`) — 3-step explainer, validated booking form (parent, child, year group, subjects, centre/online, preferred time), honeypot + GDPR consent → `assessments` collection.
+- All primary CTAs (Navbar, hero, mobile sticky bar, calculator, pricing, footer) now route to the funnel.
+
+### 🧭 New: admin panel (Phase 3)
+- `src/context/AuthContext.tsx` — shared auth/role state (+ real last-login tracking).
+- `src/admin/guards.tsx` — route-level RBAC (`GuardedPage`).
+- `src/admin/ui.tsx` — shared primitives: live-query hook, stat cards, status badges, modals, toggles, flash messages, CSV export button.
+- **Dashboard** (`admin/Dashboard.tsx`): live students/leads/assessments/revenue/outstanding, real recent-leads table, audit-log activity feed, wired quick actions (v1 had fake trends + invented activity).
+- **Leads** (`admin/Leads.tsx`): status pipeline extended to `booked`/`archived`, working search & staff assignment, internal notes modal, mailto actions, CSV export, super-admin delete.
+- **Assessments** (`admin/Assessments.tsx`, new): booking list, scheduling modal, status flow, convert-to-student, CSV export.
+- **Students** (`admin/Students.tsx`, new): CRUD with parent contacts, subjects, status, notes, `?new=1` deep link, CSV export.
+- **Tutors** (`admin/Tutors.tsx`, new): staff directory CRUD feeding the public `/staff` page (subjects, availability, DBS flag, visibility, order).
+- **Schedule** (`admin/Schedule.tsx`, new): session booking with weekly recurrence, online meeting links, attendance marking; teacher-scoped view at `/admin/teacher/sessions`.
+- **Payments** (`admin/Payments.tsx`, new): fee records, auto-overdue detection, mark-paid, revenue summaries, CSV export.
+- **Courses CMS** (`admin/Courses.tsx`): rewritten — slug-keyed docs, full course schema (category, fees, modes, syllabus, timings, SEO, ordering, visibility), "seed built-ins" action; **public Courses page now reads these records**.
+- **Content CMS** (`admin/CMS.tsx`): rewritten with Pages / Testimonials / FAQs tabs; pages are slug-keyed and render at `/p/<slug>`; testimonials and FAQs drive the homepage and FAQ page live.
+- **Settings** (`admin/Settings.tsx`): rewritten — Firestore-backed site settings (contact details, WhatsApp, announcement, socials, SEO defaults), editable notification templates with defaults, and the admin audit log with CSV export. v1 was a fake `setTimeout` save with "HRMA Academy" placeholder values.
+- **Feedback** (`admin/Feedback.tsx`, new): moderation for the public feedback wall (publish/hide/delete).
+- **Users** (`admin/Users.tsx`): wired search + filters, protected role changes (super_admin tier), invite-by-email action, real last-login.
+
+### 🧭 Public site fixes & gap features
+- `/courses` listing with interactive key-stage explorer (previously only a detail page; navbar links pointed nowhere browsable).
+- `src/pages/DynamicPage.tsx` (`/p/:slug`) — CMS pages now actually render (v1 admin created pages no route displayed).
+- `src/pages/NotFound.tsx` + catch-all route (v1 showed blank screens for bad URLs, including the footer's `/certifications` link — route now registered).
+- **Contact form wired** to `leads` (v1: no onSubmit, page reloaded on submit); real Google Maps embed (v1 placeholder text), settings-driven contact details.
+- **Newsletter wired** to `newsletter_subscribers` (v1: dead input).
+- **Registration**: e-mail/phone/DOB validation, honeypot, honest CV instructions (v1 wrote `cvUrl: "mock-cv-url"`), full course list incl. 11+/Urdu, consent links to Privacy/Terms (v1 pointed at the FAQ).
+- **News**: mock-articles fallback removed (honest empty state), staff/news data is now real.
+- **Home**: announcement + testimonials from Firestore settings/CMS; dead video play buttons replaced with links to the assessment funnel; all "Book Free Trial" CTAs point to the funnel.
+- **Courses detail**: fake tutors ("Dr. Sarah Mitchell", pravatar photos) replaced with live staff records; fake address ("123 Learning Lane") replaced with the real Basford address; dead carousel arrows now navigate courses.
+- **Careers**: fake `careers@nottinghamacademy.co.uk` / `+44 115 123 4567` replaced with real contact details; Apply Now passes `?type=teacher`.
+- **Footer/Navbar**: settings-driven contact info, Portal Login link, Book Free Assessment CTA, dead `href="#"` socials removed (rendered only if configured in Settings), keyboard-accessible dropdowns.
+- **WhatsApp button**: placeholder number `441151234567` → real `447968046444` from Site Settings.
+
+### 🏗️ Infrastructure & performance
+- Route-level code splitting + vendor chunks: initial chunk **1,170 KB → 412 KB** (292 → 126 KB gzip) with admin/markdown chunks loaded on demand.
+- `firebase.json` added (hosting with SPA rewrites + immutable asset caching, Firestore rules/indexes wiring, emulators).
+- `firestore.indexes.json` added for the new composite queries (v1 had documented "missing index crashes").
+- SEO: `index.html` meta description/OG/Twitter/canonical/theme-color, JSON-LD (EducationalOrganization + WebSite), `public/robots.txt`, `public/sitemap.xml`, favicon + OG cover, per-route SEO via `src/hooks/usePageMeta.ts` + route map in `App.tsx`.
+- Fonts moved from render-blocking CSS `@import` to preconnected `<link>`; previously-undefined `accent-green` token added.
+- `scripts/seed-demo.mjs` — rich emulator demo data (5 role accounts, leads, assessments, students, staff, sessions, payments, testimonials, FAQs, settings, pages, templates, news, feedback).
+- Package scripts: `dev:emulators`, `emulators`, `seed:demo`, `deploy`; renamed package `react-example` → `slasa-academy@2.0.0`.
+
+### ⚠️ Breaking / migration notes (owner action required)
+1. **Firestore rules must be redeployed** for the security fixes to take effect: `firebase deploy --only firestore:rules,firestore:indexes` (review `firestore.rules` first — flagged per your confirmation rule).
+2. The demo accounts seeded into the **live** project by v1 (e.g. `admin@example.com`) keep their Firebase Auth logins but their elevated roles are now constrained by the new rules; consider disabling those accounts in Firebase Console → Authentication.
+3. Self-registered v1 users with self-assigned `staff`/`teacher`/`admin` roles keep their existing docs; audit them in **Users & Roles** and demote where inappropriate.
+4. Client-side `audit_log` is a convenience trail, not tamper-proof; move writes to a Cloud Function if tamper-evidence matters.
+5. Automated e-mail/SMS sending still needs a backend (Cloud Functions or Firebase Extensions) — templates are stored and ready.

@@ -37,7 +37,7 @@ const Venue = () => {
                 </div>
                 <div>
                   <h4 className="font-bold text-lg">Central Location</h4>
-                  <p className="text-primary/60">64a-66b Northgate New, Basford Nottingham NC7 7FY. Easily accessible via public transport.</p>
+                  <p className="text-primary/60">64a-66b Northgate New, Basford Nottingham NG7 7FY. Easily accessible via public transport.</p>
                 </div>
               </div>
               <div className="flex items-start space-x-4">

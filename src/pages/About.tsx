@@ -28,7 +28,7 @@ const About = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">About Our Academy</h1>
           <p className="text-white text-lg max-w-2xl mx-auto">
-            Dedicated to academic excellence and student empowerment in Nottingham since 2014.
+            Dedicated to academic excellence and student empowerment in Nottingham since 2007.
           </p>
         </div>
       </section>
@@ -43,12 +43,12 @@ const About = () => {
                 Slasa was founded with a simple mission: to provide high-quality, accessible tuition that helps every student reach their full potential.
               </p>
               <p className="text-black text-lg mb-10 leading-relaxed">
-                Over the past decade, we have grown from a small tutoring group into a leading academic institution, helping hundreds of students achieve top grades in SATs, GCSEs, and entrance exams.
+                Since 2007, we have grown from a small tutoring group into a leading academic institution, helping hundreds of students achieve top grades in SATs, GCSEs, A Levels, and entrance exams.
               </p>
               <div className="grid grid-cols-2 gap-6">
                 <div className="bg-primary/5 p-6 rounded-2xl border border-primary/10">
-                  <h4 className="text-3xl font-bold text-primary mb-1">10+</h4>
-                  <p className="text-sm text-black font-bold uppercase tracking-wider">Years Experience</p>
+                  <h4 className="text-3xl font-bold text-primary mb-1">Est. 2007</h4>
+                  <p className="text-sm text-black font-bold uppercase tracking-wider">19+ Years of Excellence</p>
                 </div>
                 <div className="bg-primary/5 p-6 rounded-2xl border border-primary/10">
                   <h4 className="text-3xl font-bold text-primary mb-1">500+</h4>

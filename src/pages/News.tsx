@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { Calendar, ArrowRight, Tag, User, MessageSquare } from 'lucide-react';
+import { Calendar, ArrowRight, Tag, User, MessageSquare, Loader2, CheckCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { isEmail } from '../lib/format';
 
 interface NewsArticle {
   id: string;
@@ -16,39 +18,21 @@ interface NewsArticle {
 }
 
 const News = () => {
+  usePageMeta({
+    title: 'News & Updates | Slasa Academy',
+    description: 'Latest news, term dates and academy updates from Slasa Academy Nottingham.',
+    canonicalPath: '/news',
+  });
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [loading, setLoading] = useState(true);
+  const [email, setEmail] = useState('');
+  const [subscribing, setSubscribing] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
+  const [subError, setSubError] = useState<string | null>(null);
 
-  const mockArticles: NewsArticle[] = [
-    {
-      id: '1',
-      date: 'Oct 15, 2025',
-      title: 'GCSE Revision Workshop Success',
-      category: 'Academic',
-      author: 'Dr. Sarah Ahmed',
-      content: 'Our recent intensive weekend workshop focusing on exam board specific techniques was a huge success with over 50 students attending.',
-      image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=800'
-    },
-    {
-      id: '2',
-      date: 'Nov 02, 2025',
-      title: '11+ Mock Exam Series Announced',
-      category: 'Exams',
-      author: 'Mr. David Wilson',
-      content: 'Register for our upcoming mock exams to simulate the real test environment and build student confidence.',
-      image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&q=80&w=800'
-    },
-    {
-      id: '3',
-      date: 'Dec 10, 2025',
-      title: 'Urdu Cultural Day Celebration',
-      category: 'Culture',
-      author: 'Ms. Fatima Khan',
-      content: 'A celebration of language and culture featuring student performances, traditional food, and poetry recitations.',
-      image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&q=80&w=800'
-    }
-  ];
-
+  // v1 silently swapped in three fake articles whenever the (rules-blocked)
+  // 'news' collection was empty — visitors were reading fabricated staff names.
+  // v2 shows an honest empty state instead.
   useEffect(() => {
     const q = query(collection(db, 'news'), orderBy('date', 'desc'));
     
@@ -57,17 +41,39 @@ const News = () => {
       snapshot.forEach((doc) => {
         newsData.push({ id: doc.id, ...doc.data() } as NewsArticle);
       });
-      setArticles(newsData.length > 0 ? newsData : mockArticles);
+      setArticles(newsData);
       setLoading(false);
     }, (err) => {
       console.error("Error fetching news:", err);
-      setArticles(mockArticles);
+      setArticles([]);
       setLoading(false);
       handleFirestoreError(err, OperationType.LIST, 'news');
     });
 
     return () => unsubscribe();
   }, []);
+
+  const subscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubError(null);
+    if (!isEmail(email)) {
+      setSubError('Please enter a valid e-mail address.');
+      return;
+    }
+    setSubscribing(true);
+    try {
+      await addDoc(collection(db, 'newsletter_subscribers'), {
+        email: email.trim().toLowerCase(),
+        createdAt: serverTimestamp(),
+        source: 'news_page',
+      });
+      setSubscribed(true);
+    } catch (err) {
+      setSubError('Could not subscribe right now — please try again later.');
+    } finally {
+      setSubscribing(false);
+    }
+  };
 
   return (
     <div className="pt-24 pb-20">
@@ -87,6 +93,14 @@ const News = () => {
         {loading ? (
           <div className="flex justify-center py-20">
             <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+          </div>
+        ) : articles.length === 0 ? (
+          <div className="bg-white rounded-[2.5rem] border border-primary/10 shadow-sm p-16 text-center">
+            <Calendar size={44} className="mx-auto text-primary/20 mb-6" />
+            <h3 className="text-2xl font-bold text-neutral-900 mb-3">News coming soon</h3>
+            <p className="text-neutral-500 max-w-md mx-auto leading-relaxed">
+              We are preparing academy updates, term dates and event announcements. Subscribe below and be the first to hear.
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
@@ -141,10 +155,30 @@ const News = () => {
         <div className="mt-20 p-12 bg-primary rounded-[3rem] text-white text-center">
           <h2 className="text-3xl font-bold mb-4">Subscribe to Our Newsletter</h2>
           <p className="text-white/80 mb-8 max-w-xl mx-auto">Get the latest academic tips, event notifications, and academy news delivered straight to your inbox.</p>
-          <form className="max-w-md mx-auto flex flex-col sm:flex-row gap-4">
-            <input type="email" className="flex-grow px-6 py-4 rounded-2xl text-primary outline-none" placeholder="Email Address" />
-            <button className="btn-secondary whitespace-nowrap">Subscribe</button>
-          </form>
+          {subscribed ? (
+            <div className="max-w-md mx-auto bg-white/10 border border-white/20 rounded-2xl p-6 flex items-center justify-center gap-3 font-bold">
+              <CheckCircle size={20} className="text-brand-yellow" />
+              You are on the list — welcome aboard!
+            </div>
+          ) : (
+            <form onSubmit={subscribe} className="max-w-md mx-auto flex flex-col sm:flex-row gap-4">
+              <label htmlFor="newsletter-email" className="sr-only">Email address</label>
+              <input
+                id="newsletter-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="flex-grow px-6 py-4 rounded-2xl text-primary outline-none"
+                placeholder="Email Address"
+              />
+              <button type="submit" disabled={subscribing} className="btn-secondary whitespace-nowrap flex items-center gap-2">
+                {subscribing ? <Loader2 size={16} className="animate-spin" /> : null}
+                {subscribing ? 'Subscribing…' : 'Subscribe'}
+              </button>
+            </form>
+          )}
+          {subError && <p className="text-white/80 text-sm font-bold mt-4">{subError}</p>}
         </div>
       </div>
     </div>

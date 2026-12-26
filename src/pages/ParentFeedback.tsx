@@ -11,6 +11,7 @@ interface Feedback {
   contactNo: string;
   email: string;
   comments: string;
+  approved?: boolean;
   createdAt: Timestamp;
 }
 
@@ -35,7 +36,9 @@ const ParentFeedback = () => {
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const feedbackData: Feedback[] = [];
       snapshot.forEach((doc) => {
-        feedbackData.push({ id: doc.id, ...doc.data() } as Feedback);
+        const data = { id: doc.id, ...doc.data() } as Feedback;
+        // Moderation: entries hidden from the admin Feedback page stay off the wall.
+        if (data.approved !== false) feedbackData.push(data);
       });
       setFeedbacks(feedbackData);
       setLoading(false);

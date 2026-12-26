@@ -78,7 +78,7 @@ const PrivacyPolicy = () => {
             <br />
             <strong>Email:</strong> privacy@slasa.co.uk
             <br />
-            <strong>Address:</strong> 64a-66b Northgate New, Basford Nottingham NC7 7FY
+            <strong>Address:</strong> 64a-66b Northgate New, Basford Nottingham NG7 7FY
           </p>
         </motion.div>
       </div>

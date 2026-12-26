@@ -70,7 +70,7 @@ const Careers = () => {
                     <span className="flex items-center"><Globe size={14} className="mr-1" /> {p.location}</span>
                   </div>
                 </div>
-                <Link to="/registration" className="btn-outline py-2 px-8 text-sm whitespace-nowrap">
+                <Link to="/registration?type=teacher" className="btn-outline py-2 px-8 text-sm whitespace-nowrap">
                   Apply Now
                 </Link>
               </div>
@@ -106,11 +106,11 @@ const Careers = () => {
                 <p className="text-sm text-white/70 mb-4">Direct Inquiries:</p>
                 <div className="flex items-center space-x-4 mb-2">
                   <Mail size={18} className="text-secondary" />
-                  <span className="font-bold">careers@nottinghamacademy.co.uk</span>
+                  <a href="mailto:info@slasa.co.uk?subject=Teaching%20career%20enquiry" className="font-bold hover:text-secondary">info@slasa.co.uk</a>
                 </div>
                 <div className="flex items-center space-x-4">
                   <Phone size={18} className="text-secondary" />
-                  <span className="font-bold">+44 115 123 4567</span>
+                  <a href="tel:01159168231" className="font-bold hover:text-secondary">0115 916 8231</a>
                 </div>
               </div>
             </div>

@@ -6,12 +6,34 @@ import {
   Mic, BarChart3, Clock, Sparkles, PlayCircle, X, Bell
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { db } from '../firebase';
 import { COURSES, TESTIMONIALS, STATS } from '../constants';
+import { useSiteSettings } from '../hooks/useSiteSettings';
+import { Testimonial } from '../types';
 
 const Home = () => {
+  const settings = useSiteSettings();
+  // Approved testimonials from the admin Content CMS (fallback: built-ins).
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(TESTIMONIALS);
   const [showAnnouncement, setShowAnnouncement] = useState(false);
 
   useEffect(() => {
+    const unsub = onSnapshot(
+      query(collection(db, 'testimonials'), orderBy('order', 'asc')),
+      (snap) => {
+        const items = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((t: any) => t.approved !== false) as Testimonial[];
+        if (items.length > 0) setTestimonials(items);
+      },
+      () => undefined
+    );
+    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    if (!settings.announcement.enabled) return;
     const hasSeenAnnouncement = sessionStorage.getItem('hasSeenAnnouncement');
     if (!hasSeenAnnouncement) {
       const timer = setTimeout(() => {
@@ -19,7 +41,7 @@ const Home = () => {
       }, 1500);
       return () => clearTimeout(timer);
     }
-  }, []);
+  }, [settings.announcement.enabled]);
 
   const closeAnnouncement = () => {
     setShowAnnouncement(false);
@@ -46,26 +68,26 @@ const Home = () => {
               </button>
               
               <div className="bg-primary p-12 text-center text-white relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 blur-2xl"></div>
+                <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 blur-2xl" aria-hidden></div>
                 <div className="bg-white/20 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6">
                   <Bell size={32} className="text-white" />
                 </div>
-                <h3 className="text-3xl font-black mb-2 tracking-tight">Important Announcement</h3>
-                <p className="text-white font-medium uppercase tracking-widest text-xs">Academic Year 2026</p>
+                <h3 className="text-3xl font-black mb-2 tracking-tight">{settings.announcement.title}</h3>
+                <p className="text-white font-medium uppercase tracking-widest text-xs">{settings.academyName}</p>
               </div>
               
               <div className="p-12 text-center">
-                <h4 className="text-2xl font-bold text-primary mb-4">Enrollment Now Open!</h4>
+                <h4 className="text-2xl font-bold text-primary mb-4">{settings.announcement.title}</h4>
                 <p className="text-black text-lg leading-relaxed mb-8">
-                  Secure your child's place for the upcoming term. Limited spaces available for KS1-GCSE and 11+ preparation.
+                  {settings.announcement.body}
                 </p>
                 <div className="flex flex-col gap-4">
                   <Link 
-                    to="/registration" 
+                    to="/book-assessment" 
                     onClick={closeAnnouncement}
                     className="btn-primary w-full py-4 text-lg"
                   >
-                    Register Interest
+                    Book Free Assessment
                   </Link>
                   <button 
                     onClick={closeAnnouncement}
@@ -81,7 +103,7 @@ const Home = () => {
       </AnimatePresence>
 
       {/* 1. HERO SECTION */}
-      <section className="relative min-h-screen flex items-center pt-20 lg:pt-32 pb-20 bg-gradient-to-br from-primary via-primary-light to-primary overflow-hidden">
+      <section className="relative min-h-screen flex items-center pt-20 lg:pt-32 pb-40 lg:pb-20 bg-gradient-to-br from-primary via-primary-light to-primary overflow-hidden">
         {/* Decorative Background Elements */}
         <div className="absolute inset-0 z-0 opacity-20">
           <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
@@ -102,24 +124,28 @@ const Home = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 mb-8"
+                className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 mb-5 lg:mb-8 text-center"
               >
-                <span className="flex h-2 w-2 rounded-full bg-secondary animate-pulse"></span>
-                <span className="text-xs font-bold uppercase tracking-widest">Ofsted Registered: 2864735</span>
+                <span className="flex h-2 w-2 rounded-full bg-secondary animate-pulse shrink-0"></span>
+                <span className="text-[11px] md:text-xs font-bold uppercase tracking-widest leading-relaxed">English, Maths and Science Tuition Centre</span>
               </motion.div>
               
-              <h1 className="text-5xl md:text-7xl font-black mb-6 leading-[1.1] tracking-tight">
+              <h1 className="text-5xl md:text-7xl font-black mb-4 lg:mb-6 leading-[1.1] tracking-tight">
                 Trusted Tuition in <br />
                 <span className="text-accent-yellow">Nottingham</span>, <br />
                 Proven Results
               </h1>
               
-              <p className="text-xl md:text-2xl text-white mb-10 leading-relaxed font-medium">
-                KS1 to GCSE | 11+ | Urdu Language
+              <p className="text-xl md:text-3xl text-white mb-4 lg:mb-6 leading-relaxed font-black tracking-tight">
+                KS1 to A Level
+              </p>
+              <p className="text-sm md:text-lg text-white mb-8 lg:mb-10 leading-relaxed font-medium max-w-xl">
+                The SLASA Tuition Centre programme is a structured and targeted intervention programme
+                designed to accelerate academic progress in English, Maths and Science.
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-10">
-                <Link to="/registration" className="btn-secondary text-lg px-10 py-5">
+                <Link to="/book-assessment" className="inline-flex items-center justify-center bg-white text-primary border-2 border-secondary text-lg px-10 py-5 rounded-2xl font-bold shadow-lg shadow-black/10 hover:bg-secondary hover:text-white hover:border-secondary transition-all duration-300 active:scale-95">
                   Book Free Assessment
                 </Link>
                 <Link to="/courses" className="btn-outline border-white text-white hover:bg-white/10 text-lg px-10 py-5">
@@ -171,29 +197,13 @@ const Home = () => {
                   referrerPolicy="no-referrer"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent"></div>
-                <button className="absolute inset-0 flex items-center justify-center group">
+                <Link to="/book-assessment" className="absolute inset-0 flex items-center justify-center group" aria-label="Book a free assessment">
                   <div className="w-20 h-20 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30 group-hover:scale-110 transition-transform">
                     <PlayCircle size={48} className="text-white fill-white/20" />
                   </div>
-                </button>
+                </Link>
               </div>
               
-              {/* Floating Stats Card */}
-              <motion.div 
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -bottom-6 -left-6 z-20 bg-white p-6 rounded-3xl shadow-2xl border border-primary/10 hidden sm:block"
-              >
-                <div className="flex items-center space-x-4">
-                  <div className="bg-primary/10 p-3 rounded-2xl">
-                    <Users className="text-primary" size={24} />
-                  </div>
-                  <div>
-                    <p className="text-2xl font-black text-primary">40k+</p>
-                    <p className="text-xs font-bold text-black uppercase tracking-widest">Students Taught</p>
-                  </div>
-                </div>
-              </motion.div>
             </motion.div>
           </div>
         </div>
@@ -494,7 +504,7 @@ const Home = () => {
               </div>
 
               <div className="flex flex-wrap gap-4">
-                <Link to="/registration" className="btn-secondary bg-accent-yellow text-primary hover:bg-primary hover:text-white border-accent-yellow">
+                <Link to="/book-assessment" className="btn-secondary bg-accent-yellow text-primary hover:bg-primary hover:text-white border-accent-yellow">
                   Start Your Journey
                 </Link>
                 <div className="flex items-center space-x-2 px-6 py-4 rounded-full bg-white border-2 border-primary/5 shadow-sm">
@@ -584,6 +594,7 @@ const Home = () => {
               { id: 'ks2', title: 'KS2', desc: 'Preparing for the transition to secondary school.', icon: GraduationCap },
               { id: 'ks3', title: 'KS3', desc: 'Mastering advanced concepts and skills.', icon: Award },
               { id: 'gcse', title: 'GCSE', desc: 'Intensive preparation for final examinations.', icon: Target },
+              { id: 'alevel', title: 'A Level', desc: 'One-to-one tuition with subject specialists.', icon: GraduationCap },
               { id: '11plus', title: '11 Plus', desc: 'Specialized coaching for grammar school entry.', icon: Sparkles },
               { id: 'sats', title: 'SATs Tuition', desc: 'Expert preparation for Year 2 and Year 6 SATs.', icon: Award },
               { id: 'urdu', title: 'Urdu Language', desc: 'Cultural and linguistic mastery for all ages.', icon: Languages },
@@ -657,8 +668,8 @@ const Home = () => {
             <p className="text-xl text-white/80 mb-10 max-w-2xl mx-auto font-medium">
               Premium education shouldn't be a luxury. Start your child's journey today with our affordable, high-impact tuition.
             </p>
-            <Link to="/registration" className="btn-secondary bg-white text-primary hover:bg-white/90 text-xl px-12 py-6">
-              Book Free Trial Now
+            <Link to="/book-assessment" className="btn-secondary bg-white text-primary hover:bg-white/90 text-xl px-12 py-6">
+              Book Free Assessment
             </Link>
           </motion.div>
         </div>
@@ -670,7 +681,7 @@ const Home = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
             {[
               { value: '1000+', label: 'Parent Reviews', icon: Star, color: 'text-accent-yellow' },
-              { value: '40,000+', label: 'Students Taught', icon: Users, color: 'text-white' },
+              { value: '19+', label: 'Years of Excellence', icon: Award, color: 'text-white' },
               { value: '90%', label: 'Success Rate', icon: Award, color: 'text-secondary' }
             ].map((stat, idx) => (
               <div key={idx} className="p-8">
@@ -685,46 +696,52 @@ const Home = () => {
         </div>
       </section>
 
-      {/* 7. WHY STUDENTS LOVE US */}
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-black mb-4">Why Students Love Us</h2>
-            <p className="text-black">We create an environment where learning is engaging and rewarding.</p>
+      {/* 7. THE SLASA PROGRAMME (blue background) */}
+      <section className="py-24 bg-primary text-white relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10 pointer-events-none">
+          <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+        </div>
+        <div className="absolute -top-24 -right-24 w-96 h-96 bg-secondary/20 rounded-full blur-[120px]"></div>
+        <div className="absolute bottom-0 -left-24 w-96 h-96 bg-white/10 rounded-full blur-[120px]"></div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="max-w-5xl mx-auto mb-16">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="bg-black/20 backdrop-blur-md border-2 border-secondary/60 rounded-[3rem] px-8 py-10 md:px-14 md:py-12 text-center"
+            >
+              <p className="text-lg md:text-2xl text-white leading-relaxed font-medium">
+                The SLASA Tuition Centre programme is a <span className="font-black text-accent-yellow">structured and targeted intervention programme</span> designed to accelerate academic progress in <span className="font-black text-accent-yellow">English, Maths and Science</span>.
+              </p>
+            </motion.div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
-              { 
-                title: 'Perfect Level of Challenge', 
-                desc: 'We push students just enough to grow, without overwhelming them.',
-                image: 'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&q=80&w=600'
-              },
-              { 
-                title: 'Visible Progress', 
-                desc: 'Regular assessments and feedback show exactly how much they are improving.',
-                image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&q=80&w=600'
-              },
-              { 
-                title: 'Confidence Building', 
-                desc: 'Our positive environment helps students believe in their own potential.',
-                image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&q=80&w=600'
-              }
+              { title: 'Excellence in English', image: '/images/programme-english.jpg' },
+              { title: 'Mastering Mathematics', image: '/images/programme-maths.jpg' },
+              { title: 'Success in Science', image: '/images/programme-science.jpg' }
             ].map((item, idx) => (
-              <div key={idx} className="group rounded-[2.5rem] overflow-hidden shadow-sm border border-primary/10 hover:shadow-xl transition-all">
-                <div className="h-64 overflow-hidden">
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.15 }}
+                viewport={{ once: true }}
+                className="group text-center"
+              >
+                <div className="rounded-[2.5rem] overflow-hidden border-4 border-secondary shadow-2xl transition-transform duration-500 group-hover:scale-[1.02]">
                   <img 
                     src={item.image} 
-                    alt={item.title} 
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    referrerPolicy="no-referrer"
+                    alt={item.title}
+                    className="w-full h-[400px] object-cover"
+                    loading="lazy"
                   />
                 </div>
-                <div className="p-10">
-                  <h3 className="text-2xl font-bold mb-4">{item.title}</h3>
-                  <p className="text-black leading-relaxed">{item.desc}</p>
-                </div>
-              </div>
+                <h3 className="text-2xl md:text-3xl font-black text-white tracking-tight mt-6">{item.title}</h3>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -807,7 +824,7 @@ const Home = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {TESTIMONIALS.slice(0, 3).map((t) => (
+            {testimonials.slice(0, 3).map((t) => (
               <div key={t.id} className="bg-primary/5 p-10 rounded-[2.5rem] border border-primary/10 relative">
                 <div className="flex text-accent-yellow mb-6">
                   {[...Array(5)].map((_, i) => <Star key={i} size={18} fill="currentColor" />)}
@@ -883,8 +900,8 @@ const Home = () => {
               <Link to="/contact" className="btn-secondary bg-white text-primary hover:bg-primary/5 text-xl px-12 py-6">
                 Contact Us
               </Link>
-              <Link to="/registration" className="btn-primary text-xl px-12 py-6">
-                Book Free Trial
+              <Link to="/book-assessment" className="btn-primary text-xl px-12 py-6">
+                Book Free Assessment
               </Link>
             </div>
             

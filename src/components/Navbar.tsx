@@ -1,21 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Phone, Mail, ChevronDown } from 'lucide-react';
+import { Menu, X, Phone, Mail, ChevronDown, UserCircle, Star } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import SlasaLogo from './SlasaLogo';
+import { useSiteSettings } from '../hooks/useSiteSettings';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const location = useLocation();
-  const isHome = location.pathname === '/';
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const settings = useSiteSettings();
 
   const navLinks = [
     { name: 'Home', path: '/' },
@@ -27,6 +21,7 @@ const Navbar = () => {
         { name: 'KS2', path: '/courses/ks2' },
         { name: 'KS3', path: '/courses/ks3' },
         { name: 'GCSE', path: '/courses/gcse' },
+        { name: 'A Level', path: '/courses/alevel' },
         { name: '11 Plus Exam', path: '/courses/11plus' },
         { name: 'SATs Tuition', path: '/courses/sats' },
         { name: 'Urdu Language', path: '/courses/urdu' },
@@ -59,25 +54,34 @@ const Navbar = () => {
     { name: 'Contact', path: '/contact' },
   ];
 
-  const isTransparent = false; // Always solid now for consistency
-
   return (
     <header className="fixed w-full z-50 transition-all duration-300">
       {/* Top Bar */}
       <div className={`hidden lg:block transition-all duration-300 bg-primary/95 text-white/80 py-2 border-b border-white/10`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-4 text-sm font-medium">
           <div className="flex items-center space-x-6">
-            <a href="tel:01159168231" className="flex items-center hover:text-secondary transition-colors">
-              <Phone size={14} className="mr-2 text-secondary" /> 0115 916 8231
+            <a href={`tel:${settings.phone.replace(/\s/g, '')}`} className="flex items-center hover:text-secondary transition-colors">
+              <Phone size={14} className="mr-2 text-secondary" /> {settings.phone}
             </a>
-            <a href="mailto:info@slasa.co.uk" className="flex items-center hover:text-secondary transition-colors">
-              <Mail size={14} className="mr-2 text-secondary" /> info@slasa.co.uk
+            <a href={`mailto:${settings.supportEmail}`} className="flex items-center hover:text-secondary transition-colors">
+              <Mail size={14} className="mr-2 text-secondary" /> {settings.supportEmail}
             </a>
           </div>
           <div className="flex items-center space-x-4">
-            <span>⭐ Rated 5.0 by Parents</span>
-            <span className="text-secondary">|</span>
-            <span>📍 Nottingham, UK</span>
+            <span aria-hidden>⭐ Rated 5.0 by Parents</span>
+            <span className="text-secondary" aria-hidden>|</span>
+            <span>Nottingham, UK</span>
+            <span className="text-secondary" aria-hidden>|</span>
+            <Link 
+              to="/book-assessment" 
+              className="flex items-center hover:text-secondary transition-colors font-bold bg-secondary/20 border border-secondary/50 rounded-full px-3 py-1 hover:bg-secondary hover:text-white"
+            >
+              <Star size={12} className="mr-1.5 text-secondary" fill="currentColor" /> Book a Free Assessment
+            </Link>
+            <span className="text-secondary" aria-hidden>|</span>
+            <Link to="/login" className="flex items-center hover:text-secondary transition-colors font-bold">
+              <UserCircle size={14} className="mr-1.5" /> Portal Login
+            </Link>
           </div>
         </div>
       </div>
@@ -85,10 +89,11 @@ const Navbar = () => {
       <nav className={`transition-all duration-300 bg-white shadow-lg py-2`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center gap-4">
-            <Link to="/" className="flex items-center space-x-3 shrink-0">
-              <SlasaLogo className="h-10 w-auto" />
-              <span className={`font-heading font-bold text-xl tracking-tight text-primary hidden sm:block lg:hidden xl:block`}>
-                Slasa
+            <Link to="/" className="flex items-center space-x-2.5 shrink-0" aria-label="Slasa Tuition Centre — Est. 2007">
+              <SlasaLogo className="h-14 w-auto" />
+              <span className="hidden sm:flex flex-col justify-center leading-none border-l-2 border-secondary/60 pl-2.5">
+                <span className="font-heading font-black text-xl tracking-tight text-primary">Slasa</span>
+                <span className="font-bold text-[10px] tracking-[0.28em] uppercase text-secondary mt-1">Est. 2007</span>
               </span>
             </Link>
 
@@ -100,9 +105,15 @@ const Navbar = () => {
                   className="relative group"
                   onMouseEnter={() => setActiveDropdown(link.name)}
                   onMouseLeave={() => setActiveDropdown(null)}
+                  onFocus={() => setActiveDropdown(link.name)}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node)) setActiveDropdown(null);
+                  }}
                 >
                   <Link
                     to={link.path}
+                    aria-haspopup={link.dropdown ? 'true' : undefined}
+                    aria-expanded={link.dropdown ? activeDropdown === link.name : undefined}
                     className={`flex items-center font-bold xl:text-[13px] lg:text-[10px] uppercase tracking-wider transition-all hover:text-secondary py-4 whitespace-nowrap ${
                       location.pathname === link.path 
                         ? 'text-secondary' 
@@ -137,8 +148,8 @@ const Navbar = () => {
                   )}
                 </div>
               ))}
-              <Link to="/registration" className="btn-secondary py-2.5 xl:px-6 lg:px-3 text-xs shadow-secondary/20 whitespace-nowrap">
-                Enroll Now
+              <Link to="/book-assessment" className="btn-primary py-2.5 xl:px-6 lg:px-3 text-xs shadow-secondary/20 whitespace-nowrap">
+                Book Free Assessment
               </Link>
             </div>
 
@@ -165,9 +176,12 @@ const Navbar = () => {
               className="fixed inset-0 lg:hidden bg-white z-[60] flex flex-col"
             >
               <div className="p-6 flex justify-between items-center border-b border-primary/10">
-                <Link to="/" onClick={() => setIsOpen(false)} className="flex items-center space-x-2">
-                  <SlasaLogo className="h-10 w-auto" />
-                  <span className="font-heading font-bold text-xl text-primary">Slasa</span>
+                <Link to="/" onClick={() => setIsOpen(false)} className="flex items-center space-x-2.5">
+                  <SlasaLogo className="h-12 w-auto" />
+                  <span className="flex flex-col leading-none">
+                    <span className="font-heading font-black text-xl text-primary">Slasa</span>
+                    <span className="font-bold text-[10px] tracking-[0.28em] uppercase text-secondary mt-1">Est. 2007</span>
+                  </span>
                 </Link>
                 <button onClick={() => setIsOpen(false)} className="p-2 text-primary/60 hover:bg-primary/5 rounded-full">
                   <X size={28} />
@@ -219,15 +233,22 @@ const Navbar = () => {
 
               <div className="p-6 border-t border-primary/10 bg-primary/5">
                 <Link
+                  to="/book-assessment"
+                  onClick={() => setIsOpen(false)}
+                  className="block w-full text-center btn-primary py-4 text-lg mb-3"
+                >
+                  Book Free Assessment
+                </Link>
+                <Link
                   to="/registration"
                   onClick={() => setIsOpen(false)}
-                  className="block w-full text-center btn-primary py-4 text-lg mb-4"
+                  className="block w-full text-center btn-outline py-4 text-lg mb-4"
                 >
                   Enroll Now
                 </Link>
                 <div className="flex justify-center space-x-6 text-primary/40">
-                  <a href="tel:01159168231"><Phone size={20} /></a>
-                  <a href="mailto:info@slasa.co.uk"><Mail size={20} /></a>
+                  <a href={`tel:${settings.phone.replace(/\s/g, '')}`} aria-label="Call us"><Phone size={20} /></a>
+                  <a href={`mailto:${settings.supportEmail}`} aria-label="Email us"><Mail size={20} /></a>
                 </div>
               </div>
             </motion.div>

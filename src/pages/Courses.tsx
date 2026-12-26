@@ -10,11 +10,138 @@ import {
 } from 'lucide-react';
 import { COURSES, TESTIMONIALS } from '../constants';
 import TuitionCalculator from '../components/TuitionCalculator';
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { db } from '../firebase';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { Course, StaffMember } from '../types';
+
+const KEY_STAGES = ['All', 'Primary', 'Secondary', 'GCSE', 'A Level', '11+', 'SATs', 'Language'];
+const KEY_STAGE_MAP: Record<string, string[]> = {
+  Primary: ['ks1', 'ks2', 'sats'],
+  Secondary: ['ks3'],
+  GCSE: ['gcse'],
+  'A Level': ['alevel'],
+  '11+': ['11plus'],
+  SATs: ['sats'],
+  Language: ['urdu'],
+};
+
+/** Interactive course explorer shown at /courses (no slug). */
+const CourseExplorer: React.FC<{ courses: Course[]; onSelect: (slug: string) => void }> = ({ courses, onSelect }) => {
+  const [stage, setStage] = useState('All');
+
+  const visible = stage === 'All'
+    ? courses
+    : courses.filter((c) => (KEY_STAGE_MAP[stage] ?? []).includes(c.slug));
+
+  return (
+    <div className="pt-24 pb-20 bg-white">
+      <section className="bg-gradient-to-br from-primary via-primary-light to-secondary text-white py-24 mb-12 relative overflow-hidden">
+        <div className="absolute -top-24 -left-24 w-96 h-96 bg-secondary rounded-full blur-[120px] opacity-20" aria-hidden />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+          <h1 className="text-4xl md:text-6xl font-black mb-6 tracking-tight">Explore Our <span className="text-secondary">Courses</span></h1>
+          <p className="text-white/85 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+            {courses.length} programmes from Key Stage 1 to A Level — find the right fit, then book a free assessment.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-10">
+            <Link to="/book-assessment" className="btn-secondary px-8 py-4 text-base">Book Free Assessment</Link>
+            <Link to="/pricing" className="btn-outline px-8 py-4 text-base border-white text-white hover:bg-white hover:text-primary">See Pricing</Link>
+          </div>
+        </div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap justify-center gap-3 mb-12">
+          {KEY_STAGES.map((k) => (
+            <button
+              key={k}
+              onClick={() => setStage(k)}
+              aria-pressed={stage === k}
+              className={`px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all border-2 ${
+                stage === k
+                  ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
+                  : 'bg-white text-primary/70 border-primary/10 hover:border-primary/30'
+              }`}
+            >
+              {k}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {visible.map((c, i) => {
+            const iconMap: Record<string, any> = { BookOpen, GraduationCap, Users, Award, Target, Languages };
+            const Icon = iconMap[c.icon] || BookOpen;
+            return (
+              <motion.button
+                key={c.slug}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: (i % 3) * 0.08 }}
+                onClick={() => onSelect(c.slug)}
+                className="text-left bg-white rounded-[2.5rem] border border-primary/10 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all p-8 flex flex-col"
+              >
+                <div className="bg-primary/10 text-primary w-14 h-14 rounded-2xl flex items-center justify-center mb-6">
+                  <Icon size={26} />
+                </div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-secondary mb-2">
+                  {c.category ?? c.duration ?? 'Course'}
+                </span>
+                <h3 className="text-2xl font-black text-primary tracking-tight mb-3">{c.title}</h3>
+                <p className="text-neutral-500 text-sm leading-relaxed mb-6 flex-grow">{c.description}</p>
+                <div className="flex items-center justify-between border-t border-neutral-50 pt-5">
+                  <span className="font-black text-primary">{c.monthlyFee ? `from £${c.monthlyFee}/mo` : c.fees}</span>
+                  <span className="flex items-center text-primary font-bold text-sm">
+                    View course <ArrowRight size={16} className="ml-1" />
+                  </span>
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+
+        <div className="mt-16 bg-primary/5 rounded-[3rem] p-10 md:p-14 text-center border border-primary/10">
+          <h3 className="text-2xl md:text-3xl font-black text-primary tracking-tight mb-4">Not sure which course fits?</h3>
+          <p className="text-neutral-500 max-w-xl mx-auto leading-relaxed mb-8">
+            Our free assessment pinpoints your child's level in about 40 minutes — then we recommend the right programme.
+          </p>
+          <Link to="/book-assessment" className="btn-primary px-10 py-4">Book a Free Assessment</Link>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const Courses = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const [activeCourse, setActiveCourse] = useState(slug || 'gcse');
+  // Live courses from the admin Courses CMS, with the built-in seven as fallback.
+  const [liveCourses, setLiveCourses] = useState<Course[]>([]);
+  const [staff, setStaff] = useState<StaffMember[]>([]);
+
+  useEffect(() => {
+    const unsub = onSnapshot(
+      query(collection(db, 'courses'), orderBy('sortOrder', 'asc')),
+      (snap) => {
+        const items = snap.docs.map((d) => ({ id: d.id, ...d.data() })) as Course[];
+        setLiveCourses(items.filter((c) => c.active !== false && c.slug && c.title));
+      },
+      () => setLiveCourses([])
+    );
+    const unsubStaff = onSnapshot(
+      query(collection(db, 'staff'), orderBy('order', 'asc')),
+      (snap) => {
+        const items = snap.docs.map((d) => ({ id: d.id, ...d.data() })) as StaffMember[];
+        setStaff(items.filter((s) => s.active !== false));
+      },
+      () => setStaff([])
+    );
+    return () => { unsub(); unsubStaff(); };
+  }, []);
+
+  const allCourses = liveCourses.length > 0 ? liveCourses : COURSES;
 
   useEffect(() => {
     if (slug) {
@@ -22,18 +149,28 @@ const Courses = () => {
     }
   }, [slug]);
 
-  const course = COURSES.find(c => c.slug === activeCourse) || COURSES[3];
-  
-  const iconMap: Record<string, any> = {
-    BookOpen, GraduationCap, Users, Award, Target, Languages
-  };
-  const Icon = iconMap[course.icon] || BookOpen;
+  const course = allCourses.find((c) => c.slug === activeCourse) || allCourses[3] || COURSES[3];
+
+  usePageMeta({
+    title: slug
+      ? `${course.title} in Nottingham | Slasa Academy`
+      : 'Courses — KS1 to A Level, 11+, SATs & Urdu | Slasa Academy',
+    description: slug
+      ? `${course.title} at Slasa Academy Nottingham. ${course.description}`
+      : 'Explore our full range of tuition programmes for KS1, KS2, KS3, GCSE, A Level, 11+, SATs and Urdu in Nottingham.',
+    canonicalPath: slug ? `/courses/${slug}` : '/courses',
+  });
 
   const handleCourseChange = (newSlug: string) => {
     setActiveCourse(newSlug);
     navigate(`/courses/${newSlug}`);
     window.scrollTo(0, 0);
   };
+
+  // Listing route (/courses without :slug)
+  if (!slug) {
+    return <CourseExplorer courses={allCourses} onSelect={handleCourseChange} />;
+  }
 
   return (
     <div className="pt-20 bg-white">
@@ -73,16 +210,14 @@ const Courses = () => {
             transition={{ delay: 0.3 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-6"
           >
-            <Link to="/registration" className="btn-secondary px-12 py-6 text-xl shadow-2xl shadow-secondary/30 w-full sm:w-auto">
-              Book Free Trial
+            <Link to="/book-assessment" className="btn-secondary px-12 py-6 text-xl shadow-2xl shadow-secondary/30 w-full sm:w-auto">
+              Book Free Assessment
             </Link>
             <div className="flex items-center space-x-4">
-              <div className="flex -space-x-3">
-                {[1, 2, 3, 4].map(i => (
-                  <img key={i} src={`https://i.pravatar.cc/100?img=${i+10}`} className="w-10 h-10 rounded-full border-2 border-primary" alt="Student" />
-                ))}
+              <div className="flex items-center space-x-1">
+                {[1, 2, 3, 4, 5].map(i => <Star key={i} size={18} fill="#FFD700" className="text-accent-yellow" />)}
               </div>
-              <p className="text-white text-sm font-bold">Join 500+ successful students</p>
+              <p className="text-white text-sm font-bold">Rated 5.0 by parents</p>
             </div>
           </motion.div>
         </div>
@@ -100,9 +235,9 @@ const Courses = () => {
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                <button className="w-24 h-24 bg-white text-primary rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform group/play">
+                <Link to="/book-assessment" className="w-24 h-24 bg-white text-primary rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform" aria-label="Book a free assessment">
                   <Play size={40} fill="currentColor" className="ml-2" />
-                </button>
+                </Link>
               </div>
             </div>
           </div>
@@ -148,24 +283,38 @@ const Courses = () => {
               </div>
             </div>
             <div className="relative">
-              <div className="absolute -top-10 -right-10 w-40 h-40 bg-accent-yellow/20 rounded-full blur-3xl"></div>
+              <div className="absolute -top-10 -right-10 w-40 h-40 bg-accent-yellow/20 rounded-full blur-3xl" aria-hidden />
               <div className="bg-white p-8 rounded-[3rem] shadow-2xl border border-primary/10 relative z-10">
-                <div className="flex items-center space-x-6 mb-8">
-                  <img src="https://i.pravatar.cc/150?img=32" className="w-24 h-24 rounded-2xl object-cover shadow-lg" alt="Tutor" />
-                  <div>
-                    <h4 className="text-2xl font-black text-primary tracking-tight">Dr. Sarah Mitchell</h4>
-                    <p className="text-primary font-bold">Senior GCSE Specialist</p>
-                    <div className="flex items-center space-x-1 mt-2">
-                      {[1, 2, 3, 4, 5].map(i => <Star key={i} size={16} fill="#FFD700" className="text-accent-yellow" />)}
-                      <span className="text-primary/40 font-bold ml-2">(4.9/5)</span>
+                {staff.length > 0 ? (
+                  <>
+                    <div className="flex items-center space-x-6 mb-8">
+                      {staff[0].image ? (
+                        <img src={staff[0].image} className="w-24 h-24 rounded-2xl object-cover shadow-lg" alt={`${staff[0].name}, ${staff[0].role}`} loading="lazy" />
+                      ) : (
+                        <div className="w-24 h-24 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-black text-3xl">
+                          {staff[0].name.charAt(0)}
+                        </div>
+                      )}
+                      <div>
+                        <h4 className="text-2xl font-black text-primary tracking-tight">{staff[0].name}</h4>
+                        <p className="text-primary font-bold">{staff[0].role}</p>
+                        <div className="flex items-center space-x-1 mt-2">
+                          {[1, 2, 3, 4, 5].map(i => <Star key={i} size={16} fill="#FFD700" className="text-accent-yellow" />)}
+                          <span className="text-primary/40 font-bold ml-2">DBS checked</span>
+                        </div>
+                      </div>
                     </div>
+                    <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10">
+                      <p className="text-black italic font-medium">“{staff[0].bio}”</p>
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-center py-6">
+                    <GraduationCap size={40} className="mx-auto text-primary/30 mb-4" />
+                    <p className="text-black font-bold">Meet our teaching team</p>
+                    <Link to="/staff" className="text-primary font-black text-sm hover:underline">View all tutors & staff →</Link>
                   </div>
-                </div>
-                <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10">
-                  <p className="text-black italic font-medium">
-                    "My goal is to make complex topics simple and build the confidence students need to excel in their exams."
-                  </p>
-                </div>
+                )}
               </div>
             </div>
           </div>
@@ -389,34 +538,55 @@ const Courses = () => {
               <p className="text-black font-medium">The brilliant minds behind our students' success.</p>
             </div>
             <div className="flex space-x-4">
-              <button className="p-4 rounded-full border border-primary/10 hover:bg-primary/5 transition-colors">
+              <button
+                onClick={() => {
+                  const idx = allCourses.findIndex((c) => c.slug === course.slug);
+                  handleCourseChange(allCourses[(idx - 1 + allCourses.length) % allCourses.length].slug);
+                }}
+                className="p-4 rounded-full border border-primary/10 hover:bg-primary/5 transition-colors"
+                aria-label="Previous course"
+              >
                 <ChevronLeft size={24} />
               </button>
-              <button className="p-4 rounded-full bg-primary text-white shadow-lg shadow-primary/20 hover:bg-primary/90 transition-colors">
+              <button
+                onClick={() => {
+                  const idx = allCourses.findIndex((c) => c.slug === course.slug);
+                  handleCourseChange(allCourses[(idx + 1) % allCourses.length].slug);
+                }}
+                className="p-4 rounded-full bg-primary text-white shadow-lg shadow-primary/20 hover:bg-primary/90 transition-colors"
+                aria-label="Next course"
+              >
                 <ChevronRight size={24} />
               </button>
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              { name: 'James Wilson', subject: 'Mathematics', exp: '8+ Years', img: 'https://i.pravatar.cc/150?img=11' },
-              { name: 'Dr. Emily Chen', subject: 'Sciences', exp: '12+ Years', img: 'https://i.pravatar.cc/150?img=24' },
-              { name: 'Robert Taylor', subject: 'English Literature', exp: '10+ Years', img: 'https://i.pravatar.cc/150?img=12' }
-            ].map((tutor, i) => (
-              <div key={i} className="bg-white rounded-[3rem] border border-primary/10 shadow-sm overflow-hidden group hover:shadow-xl transition-all">
-                <div className="h-64 overflow-hidden">
-                  <img src={tutor.img} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt={tutor.name} />
+            {staff.length > 0 ? staff.slice(0, 3).map((tutor) => (
+              <div key={tutor.id ?? tutor.name} className="bg-white rounded-[3rem] border border-primary/10 shadow-sm overflow-hidden group hover:shadow-xl transition-all">
+                <div className="h-64 overflow-hidden bg-primary/10">
+                  {tutor.image ? (
+                    <img src={tutor.image} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt={`${tutor.name}, ${tutor.role}`} loading="lazy" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-primary/30">
+                      <GraduationCap size={64} />
+                    </div>
+                  )}
                 </div>
                 <div className="p-8">
                   <h4 className="text-2xl font-black text-primary tracking-tight">{tutor.name}</h4>
-                  <p className="text-primary font-bold mb-4">{tutor.subject}</p>
+                  <p className="text-primary font-bold mb-4">{tutor.role}</p>
                   <div className="flex items-center justify-between pt-6 border-t border-primary/5">
-                    <span className="text-primary/40 font-black uppercase tracking-widest text-[10px]">Experience</span>
-                    <span className="text-primary font-black">{tutor.exp}</span>
+                    <span className="text-primary/40 font-black uppercase tracking-widest text-[10px]">Subjects</span>
+                    <span className="text-primary font-black text-sm">{(tutor.subjects ?? []).join(', ') || '—'}</span>
                   </div>
                 </div>
               </div>
-            ))}
+            )) : (
+              <div className="md:col-span-3 bg-white rounded-[2.5rem] border border-primary/10 p-12 text-center">
+                <p className="text-black font-bold mb-2">Our tutor profiles are being updated.</p>
+                <Link to="/staff" className="text-primary font-black text-sm hover:underline">Meet the full team on the Staff page →</Link>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -436,9 +606,9 @@ const Courses = () => {
                 <div className="flex items-start space-x-4">
                   <MapPin className="text-primary mt-1" size={24} />
                   <div>
-                    <h4 className="font-black text-primary mb-2">Nottingham City Centre</h4>
-                    <p className="text-black text-sm font-medium mb-4">123 Learning Lane, Nottingham, NG1 2AB</p>
-                    <a href="https://maps.google.com" target="_blank" rel="noreferrer" className="text-primary font-black text-sm hover:underline">Get Directions</a>
+                    <h4 className="font-black text-primary mb-2">Our Nottingham Centre</h4>
+                    <p className="text-black text-sm font-medium mb-4">64a-66b Northgate New, Basford, Nottingham NG7 7FY</p>
+                    <a href="https://www.google.com/maps/search/?api=1&query=64a-66b+Northgate+New,+Basford,+Nottingham+NG7+7FY" target="_blank" rel="noreferrer" className="text-primary font-black text-sm hover:underline">Get Directions</a>
                   </div>
                 </div>
               </div>

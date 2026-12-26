@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+.zcode-site
+.zcode-site.json
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log

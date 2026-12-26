@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -10,6 +9,7 @@
   --color-brand-yellow: #FFD700; /* Brand Yellow */
   --color-accent-yellow: #FFD700;
   --color-accent-purple: #00247D;
+  --color-accent-green: #16A34A; /* referenced by portals, was undefined in v1 */
   --font-heading: "Poppins", "Montserrat", sans-serif;
   --font-body: "Open Sans", sans-serif;
 }

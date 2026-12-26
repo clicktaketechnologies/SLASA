@@ -1,227 +1,319 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // ===============================================================
-    // Assumed Data Model
-    // ===============================================================
-    //
-    // Collection: users
-    // Document ID: {uid}
-    // Fields:
-    //   - uid: string (required)
-    //   - email: string (required)
-    //   - displayName: string
-    //   - role: string (required, enum: ['super_admin', 'admin', 'staff', 'teacher', 'student', 'parent'])
-    //   - createdAt: timestamp
-    //
-    // Collection: pages
-    // Document ID: {slug}
-    // Fields:
-    //   - slug: string (required)
-    //   - title: string (required)
-    //   - content: string
-    //   - seo: map (title, description, keywords)
-    //
-    // Collection: lessons
-    // Document ID: {lessonId}
-    // Fields:
-    //   - title: string (required)
-    //   - subject: string (required)
-    //   - content: string
-    //   - teacherId: string (required)
-    //   - courseId: string (required)
-    //
-    // Collection: feedback
-    // Document ID: {feedbackId}
-    // Fields:
-    //   - studentId: string (required)
-    //   - teacherId: string (required)
-    //   - content: string (required)
-    //
-    // Collection: leads
-    // Document ID: {leadId}
-    // Fields:
-    //   - name: string (required)
-    //   - email: string (required)
-    //   - status: string (required)
-    //
-    // Collection: staff
-    // Document ID: {staffId}
-    // Fields:
-    //   - name: string (required)
-    //   - role: string (required)
-    //   - bio: string (required)
-    //   - image: string (required)
-    //   - order: int
-    //
-    // Collection: gallery
-    // Document ID: {galleryId}
-    // Fields:
-    //   - url: string (required)
-    //   - title: string (required)
-    //   - category: string
-    //   - createdAt: timestamp
-    //
-    // ===============================================================
 
     // ===============================================================
-    // Helper Functions
+    // SLASA Academy — hardened security rules (v2)
+    //
+    // CHANGES vs v1 (flagged for owner confirmation before deploy):
+    //  1. Public sign-up can now only create 'student'/'parent'
+    //     profiles. Escalating to staff/teacher/admin via the
+    //     client API is blocked at the database level.
+    //  2. Public writes (leads, assessments, feedbacks, newsletter)
+    //     are strictly schema-validated: required keys, size
+    //     limits, e-mail format, server-side createdAt.
+    //  3. super_admin role can only be granted/touched by
+    //     super_admin or the owner bootstrap e-mail.
+    //  4. New collections for the admin panel: assessments,
+    //     students, sessions, payments, audit_log, settings,
+    //     testimonials, faqs, notification_templates,
+    //     newsletter_subscribers.
+    //  5. 'news' is now publicly readable (v1 catch-all denied it,
+    //     which forced the mock-articles fallback on the News page).
     // ===============================================================
+
+    // ---------------- helpers ----------------
     function isAuthenticated() {
       return request.auth != null;
     }
-
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
     }
-
+    function isDefaultAdmin() {
+      // Owner bootstrap account (README "Method B"). Only the
+      // holder of this verified Google account matches.
+      return isAuthenticated() &&
+             request.auth.token.email == "clicktaketechnologies@gmail.com" &&
+             request.auth.token.email_verified == true;
+    }
+    function hasRole(roles) {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in roles;
+    }
     function isAdmin() {
-      let isDefaultAdmin = isAuthenticated() && 
-                           request.auth.token.email == "clicktaketechnologies@gmail.com" && 
-                           request.auth.token.email_verified == true;
-      let hasAdminRole = isAuthenticated() && 
-                         exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
-                         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['super_admin', 'admin'];
-      return isDefaultAdmin || hasAdminRole;
+      return isDefaultAdmin() || hasRole(['super_admin', 'admin']);
     }
-
-    function isTeacher() {
-      return isAuthenticated() && 
-             exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
-             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher';
-    }
-
     function isStaff() {
-      return isAuthenticated() && 
-             exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
-             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'staff';
+      return isAdmin() || hasRole(['staff']);
+    }
+    function isSuperAdmin() {
+      return isDefaultAdmin() || hasRole(['super_admin']);
+    }
+    function isTeacher() {
+      return hasRole(['teacher']);
     }
 
-    function isValidUser(data) {
-      return data.keys().hasAll(['uid', 'email', 'role']) &&
-             data.uid is string &&
-             data.email is string &&
-             data.role in ['super_admin', 'admin', 'staff', 'teacher', 'student', 'parent'];
+    function validEmail(v) {
+      return v is string && v.size() >= 5 && v.size() < 200 &&
+             v.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$');
+    }
+    function strBetween(v, min, max) {
+      return v is string && v.size() > min && v.size() < max;
     }
 
-    function isValidPage(data) {
-      return data.keys().hasAll(['slug', 'title']) &&
-             data.slug is string &&
-             data.title is string;
-    }
-
-    function isValidLesson(data) {
-      return data.keys().hasAll(['title', 'subject', 'teacherId']) &&
-             data.title is string &&
-             data.teacherId is string &&
-             (!('courseId' in data) || data.courseId is string);
-    }
-
-    function isValidPublicFeedback(data) {
-      return data.keys().hasAll(['parentName', 'studentName', 'comments']) &&
-             data.parentName is string &&
-             data.studentName is string &&
-             data.comments is string;
-    }
-
-    function isValidFeedback(data) {
-      return data.keys().hasAll(['studentId', 'teacherId', 'content']) &&
-             data.studentId is string &&
-             data.teacherId is string &&
-             data.content is string;
-    }
-
-    function isValidLead(data) {
-      return data.keys().hasAll(['name', 'email', 'status']) &&
-             data.name is string &&
-             data.email is string &&
-             data.status in ['new', 'contacted', 'enrolled', 'lost'];
-    }
-
-    function isValidSubmission(data) {
-      return data.keys().hasAll(['studentId', 'lessonId', 'status']) &&
-             data.studentId is string &&
-             data.lessonId is string &&
-             data.status in ['submitted', 'graded', 'resubmit'];
-    }
-
-    function isValidStaff(data) {
-      return data.keys().hasAll(['name', 'role', 'bio', 'image']) &&
-             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
-             data.role is string && data.role.size() > 0 && data.role.size() < 100 &&
-             data.bio is string && data.bio.size() > 0 && data.bio.size() < 2000 &&
-             data.image is string && (data.image.matches("^https://.*") || data.image.matches("^http://.*")) &&
-             (!('order' in data) || data.order is int);
-    }
-
-    function isValidGalleryItem(data) {
-      return data.keys().hasAll(['url', 'title']) &&
-             data.url is string && data.url.size() > 0 && data.url.size() < 1000 &&
-             data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
-             (!('category' in data) || (data.category is string && data.category.size() < 100)) &&
-             (!('createdAt' in data) || data.createdAt is timestamp);
-    }
-
-    // ===============================================================
-    // Rules
-    // ===============================================================
-
+    // ---------------- users ----------------
     match /users/{userId} {
-      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin() || isStaff());
-      allow create: if isAuthenticated() && isValidUser(request.resource.data) && (isOwner(userId) || isAdmin());
-      allow update: if isAuthenticated() && isValidUser(request.resource.data) && (isAdmin() || (isOwner(userId) && request.resource.data.role == resource.data.role));
-      allow delete: if isAdmin();
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin() || isStaff() || isTeacher());
+      // 1) Self sign-up: own doc, role limited to student/parent.
+      // 2) Owner bootstrap: the verified owner Google account may
+      //    provision its own super_admin profile.
+      // 3) Admins (super_admin only for the super_admin tier) may
+      //    provision staff accounts.
+      allow create: if
+          (isAuthenticated()
+            && request.resource.data.keys().hasAll(['uid', 'email', 'role'])
+            && request.resource.data.keys().hasOnly(['uid', 'email', 'role', 'displayName', 'phone', 'createdAt', 'subjects', 'parentId', 'studentIds', 'status', 'active', 'lastLogin'])
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.email == request.auth.token.email
+            && request.resource.data.role in ['student', 'parent'])
+          || (isDefaultAdmin() && request.resource.data.role == 'super_admin'
+            && request.resource.data.uid == request.auth.uid)
+          || (isSuperAdmin()
+            && request.resource.data.keys().hasAll(['uid', 'email', 'role'])
+            && request.resource.data.role in ['super_admin', 'admin', 'staff', 'teacher', 'student', 'parent']);
+      allow update: if
+          // admins manage roles, but super_admin tier is super-admin-only
+          (isAdmin()
+            && request.resource.data.role in ['super_admin', 'admin', 'staff', 'teacher', 'student', 'parent']
+            && (request.resource.data.role != 'super_admin' || isSuperAdmin())
+            && (resource.data.role != 'super_admin' || isSuperAdmin()))
+          // users may edit their own profile but never their role
+          || (isOwner(userId)
+            && request.resource.data.role == resource.data.role);
+      allow delete: if isSuperAdmin();
     }
 
+    // ---------------- pages (CMS) ----------------
+    function isValidPage(data) {
+      return data.keys().hasAll(['slug', 'title'])
+        && strBetween(data.slug, 0, 100)
+        && strBetween(data.title, 0, 200)
+        && (!('content' in data) || data.content is string)
+        && (!('seo' in data) || data.seo is map);
+    }
     match /pages/{slug} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin() && isValidPage(request.resource.data);
     }
 
-    match /lessons/{lessonId} {
-      allow read: if isAuthenticated();
-      allow create: if isTeacher() && isValidLesson(request.resource.data) && request.resource.data.teacherId == request.auth.uid;
-      allow update: if (isTeacher() && isValidLesson(request.resource.data) && resource.data.teacherId == request.auth.uid) || isAdmin();
-      allow delete: if (isTeacher() && resource.data.teacherId == request.auth.uid) || isAdmin();
+    // ---------------- leads ----------------
+    function isValidLead(data) {
+      return data.keys().hasAll(['name', 'email', 'status'])
+        && data.keys().hasOnly(['type', 'firstName', 'middleName', 'lastName', 'name', 'dob', 'gender',
+            'address', 'city', 'county', 'state', 'postalCode', 'country', 'class', 'email', 'mobileNo', 'phone',
+            'landlineNo', 'courses', 'additionalInfo', 'fullName', 'subjects', 'levels', 'cvUrl',
+            'message', 'status', 'source', 'createdAt', 'updatedAt', 'assignedTo', 'notes', 'childYear', 'courseInterest'])
+        && strBetween(data.name, 0, 150)
+        && validEmail(data.email)
+        && data.status in ['new', 'contacted', 'booked', 'enrolled', 'lost', 'archived']
+        && (!('phone' in data) || data.phone is string && data.phone.size() < 40)
+        && (!('source' in data) || data.source is string && data.source.size() < 100)
+        && (!('notes' in data) || data.notes is list)
+        && (!('assignedTo' in data) || data.assignedTo is string && data.assignedTo.size() < 120);
     }
-
-    match /feedback/{feedbackId} {
-      allow read: if isAuthenticated() && (request.auth.uid == resource.data.studentId || request.auth.uid == resource.data.teacherId || isAdmin());
-      allow create: if isTeacher() && isValidFeedback(request.resource.data) && request.resource.data.teacherId == request.auth.uid;
-      allow update: if (isTeacher() && isValidFeedback(request.resource.data) && resource.data.teacherId == request.auth.uid) || isAdmin();
-      allow delete: if isAdmin();
-    }
-
-    match /feedbacks/{feedbackId} {
-      allow read, create: if true;
-      allow update, delete: if isAdmin();
-    }
-
     match /leads/{leadId} {
-      allow read: if isAdmin() || isStaff();
-      allow create: if true; // Anyone can submit a lead
-      allow update, delete: if isAdmin() || isStaff();
+      allow read: if isStaff();
+      allow create: if isValidLead(request.resource.data)
+        && (isStaff() || request.resource.data.status == 'new')   // staff may enter leads at any stage
+        && (isStaff() || request.resource.data.createdAt == request.time);
+      allow update: if isStaff() && isValidLead(request.resource.data);
+      allow delete: if isSuperAdmin();
     }
 
-    match /courses/{courseId} {
-      allow read: if true; // Courses are public
-      allow write: if isAdmin();
+    // ---------------- free assessment bookings ----------------
+    function isValidAssessment(data) {
+      return data.keys().hasAll(['parentName', 'email', 'phone', 'childName', 'childYearGroup', 'subjects', 'mode', 'preferredTime', 'status'])
+        && data.keys().hasOnly(['parentName', 'email', 'phone', 'childName', 'childYearGroup', 'subjects',
+            'mode', 'preferredTime', 'message', 'status', 'createdAt', 'scheduledFor', 'assignedTo', 'updatedAt'])
+        && strBetween(data.parentName, 0, 120)
+        && validEmail(data.email)
+        && data.phone is string && data.phone.size() >= 5 && data.phone.size() < 40
+        && strBetween(data.childName, 0, 120)
+        && data.childYearGroup is string && data.childYearGroup.size() < 40
+        && data.subjects is list && data.subjects.size() > 0 && data.subjects.size() <= 8
+        && data.mode in ['centre', 'online', 'either']
+        && data.preferredTime is string && data.preferredTime.size() < 120
+        && (!('message' in data) || data.message is string && data.message.size() < 2000)
+        && data.status in ['requested', 'scheduled', 'completed', 'converted', 'cancelled']
+        && (!('scheduledFor' in data) || data.scheduledFor is timestamp || data.scheduledFor == null)
+        && (!('assignedTo' in data) || data.assignedTo is string && data.assignedTo.size() < 120);
     }
-
-    match /submissions/{submissionId} {
-      allow read: if isAuthenticated() && (request.auth.uid == resource.data.studentId || isAdmin() || isTeacher());
-      allow create: if isAuthenticated() && isValidSubmission(request.resource.data) && request.resource.data.studentId == request.auth.uid;
-      allow update: if (isAuthenticated() && isValidSubmission(request.resource.data) && (resource.data.studentId == request.auth.uid || isAdmin() || isTeacher()));
+    match /assessments/{assessmentId} {
+      allow read: if isStaff();
+      allow create: if isValidAssessment(request.resource.data)
+        && (isStaff() || request.resource.data.status == 'requested')
+        && (isStaff() || request.resource.data.createdAt == request.time);
+      allow update: if isStaff() && isValidAssessment(request.resource.data);
       allow delete: if isAdmin();
     }
 
+    // ---------------- students ----------------
+    function isValidStudent(data) {
+      return data.keys().hasAll(['name', 'yearGroup', 'parentName', 'parentEmail', 'status'])
+        && strBetween(data.name, 0, 150)
+        && data.yearGroup is string && data.yearGroup.size() < 40
+        && strBetween(data.parentName, 0, 150)
+        && validEmail(data.parentEmail)
+        && data.status in ['active', 'paused', 'waitlist', 'alumni']
+        && (!('subjects' in data) || data.subjects is list)
+        && (!('notes' in data) || data.notes is list);
+    }
+    match /students/{studentId} {
+      allow read: if isStaff() || isTeacher();
+      allow create: if isStaff() && isValidStudent(request.resource.data);
+      allow update: if isStaff() && isValidStudent(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ---------------- tutors / staff CMS ----------------
+    function isValidStaff(data) {
+      return data.keys().hasAll(['name', 'role', 'bio', 'image'])
+        && data.keys().hasOnly(['name', 'role', 'bio', 'image', 'order', 'subjects', 'availability', 'dbVerified', 'active', 'userId', 'archivedAfterRollback', 'createdAt'])
+        && strBetween(data.name, 0, 100)
+        && strBetween(data.role, 0, 100)
+        && strBetween(data.bio, 0, 2000)
+        && data.image is string && (data.image.matches("^https://.*") || data.image.matches("^http://.*") || data.image.size() == 0)
+        && (!('order' in data) || data.order is int)
+        && (!('dbVerified' in data) || data.dbVerified is bool)
+        && (!('active' in data) || data.active is bool)
+        && (!('subjects' in data) || data.subjects is list)
+        && (!('availability' in data) || data.availability is string && data.availability.size() < 300)
+        && (!('userId' in data) || data.userId is string)
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('archivedAfterRollback' in data) || data.archivedAfterRollback is bool);
+    }
     match /staff/{staffId} {
       allow read: if true;
-      allow create: if isAdmin() && isValidStaff(request.resource.data);
-      allow update: if isAdmin() && isValidStaff(request.resource.data);
+      allow write: if isAdmin() && isValidStaff(request.resource.data);
+    }
+
+    // ---------------- sessions (timetable) ----------------
+    function isValidSession(data) {
+      return data.keys().hasAll(['title', 'studentIds', 'studentNames', 'tutorId', 'tutorName', 'subject', 'date', 'durationMins', 'mode', 'status'])
+        && strBetween(data.title, 0, 200)
+        && data.studentIds is list && data.studentIds.size() <= 20
+        && data.studentNames is list && data.studentNames.size() <= 20
+        && data.tutorId is string && data.tutorId.size() < 120
+        && strBetween(data.tutorName, 0, 120)
+        && data.subject is string && data.subject.size() < 80
+        && data.date is timestamp
+        && data.durationMins is int && data.durationMins > 0 && data.durationMins <= 300
+        && data.mode in ['centre', 'online']
+        && data.status in ['scheduled', 'completed', 'cancelled']
+        && (!('meetingLink' in data) || data.meetingLink is string && data.meetingLink.size() < 500)
+        && (!('attendance' in data) || data.attendance is map)
+        && (!('notes' in data) || data.notes is string && data.notes.size() < 2000);
+    }
+    match /sessions/{sessionId} {
+      allow read: if isStaff() || isTeacher()
+        || (isAuthenticated() && request.auth.uid in resource.data.studentIds);
+      allow create: if (isStaff() || isTeacher()) && isValidSession(request.resource.data);
+      allow update: if isStaff() && isValidSession(request.resource.data)
+        || (isTeacher() && resource.data.tutorId == request.auth.uid && isValidSession(request.resource.data));
       allow delete: if isAdmin();
     }
 
+    // ---------------- payments / billing ----------------
+    function isValidPayment(data) {
+      return data.keys().hasAll(['studentId', 'studentName', 'description', 'amount', 'dueDate', 'status'])
+        && data.studentId is string && data.studentId.size() < 120
+        && strBetween(data.studentName, 0, 150)
+        && strBetween(data.description, 0, 300)
+        && data.amount is number && data.amount >= 0 && data.amount <= 100000
+        && data.dueDate is timestamp
+        && data.status in ['paid', 'pending', 'overdue']
+        && (!('paidAt' in data) || data.paidAt is timestamp || data.paidAt == null)
+        && (!('method' in data) || data.method is string && data.method.size() < 60)
+        && (!('reference' in data) || data.reference is string && data.reference.size() < 120);
+    }
+    match /payments/{paymentId} {
+      allow read: if isStaff();
+      allow create: if isAdmin() && isValidPayment(request.resource.data);
+      allow update: if isAdmin() && isValidPayment(request.resource.data);
+      allow delete: if isSuperAdmin();
+    }
+
+    // ---------------- audit log ----------------
+    match /audit_log/{entryId} {
+      allow create: if isStaff()
+        && request.resource.data.keys().hasAll(['actorId', 'actorEmail', 'action', 'entity', 'at'])
+        && request.resource.data.actorId == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow read: if isAdmin();
+      allow update, delete: if false; // append-only
+    }
+
+    // ---------------- site settings ----------------
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasAll(['academyName', 'supportEmail', 'phone', 'whatsapp', 'address']);
+    }
+
+    // ---------------- notification templates ----------------
+    match /notification_templates/{tplId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ---------------- testimonials ----------------
+    function isValidTestimonial(data) {
+      return data.keys().hasAll(['name', 'role', 'content', 'rating'])
+        && strBetween(data.name, 0, 100)
+        && strBetween(data.role, 0, 100)
+        && data.content is string && data.content.size() > 0 && data.content.size() < 1000
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && (!('approved' in data) || data.approved is bool)
+        && (!('order' in data) || data.order is int);
+    }
+    match /testimonials/{testimonialId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidTestimonial(request.resource.data);
+    }
+
+    // ---------------- FAQs ----------------
+    function isValidFaq(data) {
+      return data.keys().hasAll(['question', 'answer'])
+        && strBetween(data.question, 0, 300)
+        && data.answer is string && data.answer.size() > 0 && data.answer.size() < 3000
+        && (!('order' in data) || data.order is int)
+        && (!('active' in data) || data.active is bool);
+    }
+    match /faqs/{faqId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidFaq(request.resource.data);
+    }
+
+    // ---------------- courses ----------------
+    match /courses/{courseId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------------- news / blog ----------------
+    match /news/{newsId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------------- gallery ----------------
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll(['url', 'title'])
+        && data.url is string && data.url.size() > 0 && data.url.size() < 1000
+        && strBetween(data.title, 0, 200)
+        && (!('category' in data) || data.category is string && data.category.size() < 100)
+        && (!('createdAt' in data) || data.createdAt is timestamp);
+    }
     match /gallery/{galleryId} {
       allow read: if true;
       allow create: if isAdmin() && isValidGalleryItem(request.resource.data);
@@ -229,6 +321,190 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---------------- lessons (teacher content) ----------------
+    function isValidLesson(data) {
+      return data.keys().hasAll(['title', 'subject', 'teacherId'])
+        && data.title is string
+        && data.teacherId is string
+        && (!('courseId' in data) || data.courseId is string);
+    }
+    match /lessons/{lessonId} {
+      allow read: if isAuthenticated();
+      allow create: if isTeacher() && isValidLesson(request.resource.data) && request.resource.data.teacherId == request.auth.uid;
+      allow update: if (isTeacher() && isValidLesson(request.resource.data) && resource.data.teacherId == request.auth.uid) || isAdmin();
+      allow delete: if (isTeacher() && resource.data.teacherId == request.auth.uid) || isAdmin();
+    }
+
+    // ---------------- teacher → student feedback ----------------
+    function isValidFeedback(data) {
+      return data.keys().hasAll(['studentId', 'teacherId', 'content'])
+        && data.studentId is string
+        && data.teacherId is string
+        && data.content is string;
+    }
+    match /feedback/{feedbackId} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.studentId || request.auth.uid == resource.data.teacherId || isAdmin());
+      allow create: if isTeacher() && isValidFeedback(request.resource.data) && request.resource.data.teacherId == request.auth.uid;
+      allow update: if (isTeacher() && isValidFeedback(request.resource.data) && resource.data.teacherId == request.auth.uid) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ---------------- public feedback wall (moderated) ----------------
+    function isValidPublicFeedback(data) {
+      return data.keys().hasAll(['parentName', 'studentName', 'comments'])
+        && data.keys().hasOnly(['parentName', 'studentName', 'contactNo', 'email', 'comments', 'approved', 'createdAt'])
+        && strBetween(data.parentName, 0, 120)
+        && strBetween(data.studentName, 0, 120)
+        && (!('contactNo' in data) || data.contactNo is string && data.contactNo.size() < 40)
+        && (!('email' in data) || validEmail(data.email))
+        && data.comments is string && data.comments.size() > 0 && data.comments.size() < 2000
+        && (!('approved' in data) || data.approved is bool)
+        && (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+    match /feedbacks/{feedbackId} {
+      allow read: if true;
+      allow create: if isValidPublicFeedback(request.resource.data)
+        && (isStaff() || request.resource.data.createdAt == request.time);
+      allow update: if isAdmin(); // moderation (approved flag)
+      allow delete: if isAdmin();
+    }
+
+    // ---------------- newsletter ----------------
+    match /newsletter_subscribers/{subscriberId} {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['email', 'createdAt', 'source'])
+        && validEmail(request.resource.data.email)
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------------- submissions ----------------
+    function isValidSubmission(data) {
+      return data.keys().hasAll(['studentId', 'lessonId', 'status'])
+        && data.studentId is string
+        && data.lessonId is string
+        && data.status in ['submitted', 'graded', 'resubmit'];
+    }
+    match /submissions/{submissionId} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.studentId || isAdmin() || isTeacher());
+      allow create: if isAuthenticated() && isValidSubmission(request.resource.data) && request.resource.data.studentId == request.auth.uid;
+      allow update: if (isAuthenticated() && isValidSubmission(request.resource.data) && (resource.data.studentId == request.auth.uid || isAdmin() || isTeacher()));
+      allow delete: if isAdmin();
+    }
+
+    // ---------------- version control: release registry (v2.1) ----------------
+    function isValidRelease(data) {
+      return data.keys().hasAll(['version', 'schema_version', 'release_title', 'release_type',
+            'new_features', 'bug_fixes', 'is_active', 'status', 'deployed_by', 'deployed_at'])
+        && data.keys().hasOnly(['version', 'schema_version', 'release_title', 'release_type',
+            'new_features', 'bug_fixes', 'breaking_changes', 'feature_flags',
+            'snapshot_ref', 'snapshot_size', 'git_tag', 'is_active', 'status',
+            'deployed_by', 'deployed_at'])
+        && data.version is string && data.version.matches('^v[0-9]+\\.[0-9]+\\.[0-9]+$')
+        && data.schema_version is int && data.schema_version >= 1 && data.schema_version <= 99
+        && strBetween(data.release_title, 0, 200)
+        && data.release_type in ['major', 'minor', 'patch', 'hotfix']
+        && data.new_features is list && data.new_features.size() <= 100
+        && data.bug_fixes is list && data.bug_fixes.size() <= 100
+        && (!('breaking_changes' in data) || data.breaking_changes is list && data.breaking_changes.size() <= 100)
+        && (!('feature_flags' in data) || data.feature_flags is map)
+        && (!('snapshot_ref' in data) || data.snapshot_ref == null || data.snapshot_ref is string && data.snapshot_ref.size() < 120)
+        && (!('snapshot_size' in data) || data.snapshot_size == null || data.snapshot_size is int)
+        && (!('git_tag' in data) || data.git_tag is string && data.git_tag.size() < 120)
+        && data.is_active is bool
+        && data.status in ['deployed', 'rolled_back', 'archived']
+        && data.deployed_by is map && data.deployed_by.uid is string && data.deployed_by.name is string
+        && data.deployed_at is timestamp;
+    }
+    match /system_releases/{releaseId} {
+      // Public changelog (drives the "What's New" client dialog) —
+      // release metadata only, never any PII.
+      allow read: if true;
+      // Publishing and registry changes are super-admin only.
+      allow create: if isSuperAdmin() && isValidRelease(request.resource.data);
+      allow update: if isSuperAdmin() && isValidRelease(request.resource.data)
+        && request.resource.data.version == resource.data.version; // version key is immutable
+      allow delete: if false; // append-only registry
+    }
+
+    // ---------------- version control: data snapshots ----------------
+    function isValidSnapshot(data) {
+      return data.keys().hasAll(['version', 'schema_version', 'trigger', 'created_by', 'created_at',
+            'size_bytes', 'chunk_count', 'collection_stats'])
+        && data.keys().hasOnly(['version', 'schema_version', 'trigger', 'created_by', 'created_at',
+            'size_bytes', 'chunk_count', 'collection_stats', 'checksum', 'data'])
+        && data.version is string && data.version.size() < 40
+        && data.schema_version is int
+        && data.trigger in ['pre_release', 'pre_rollback', 'pre_migration', 'manual', 'seed']
+        && data.created_by is map && data.created_by.uid is string && data.created_by.name is string
+        && data.created_at is timestamp
+        && data.size_bytes is int && data.size_bytes >= 0
+        && data.chunk_count is int && data.chunk_count >= 1
+        && data.collection_stats is map
+        && (!('checksum' in data) || data.checksum is string && data.checksum.size() < 40)
+        && (!('data' in data) || data.data is map || data.data == null);
+    }
+    match /system_snapshots/{snapId} {
+      // Snapshots contain full content data — admins only.
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidSnapshot(request.resource.data);
+      allow update: if isSuperAdmin() && isValidSnapshot(request.resource.data);
+      allow delete: if false; // snapshots are never deleted (zero data loss)
+
+      // payload chunks for large snapshots (> 750 KB)
+      match /chunks/{chunkId} {
+        allow read: if isAdmin();
+        allow create, update: if isAdmin()
+          && request.resource.data.keys().hasAll(['index', 'collections'])
+          && request.resource.data.keys().hasOnly(['index', 'collections'])
+          && request.resource.data.index is int
+          && request.resource.data.collections is map;
+        allow delete: if false;
+      }
+    }
+
+    // ---------------- version control: live app registry ----------------
+    function isValidAppState(data) {
+      return data.keys().hasAll(['app_version', 'schema_version', 'updated_at'])
+        && data.keys().hasOnly(['app_version', 'schema_version', 'latest_release_id', 'last_snapshot_id',
+              'migration_status', 'migration_error', 'lock_owner', 'lock_expires_at', 'updated_at'])
+        && data.app_version is string && data.app_version.size() < 40
+        && data.schema_version is int && data.schema_version >= 0
+        && (!('latest_release_id' in data) || data.latest_release_id == null || data.latest_release_id is string && data.latest_release_id.size() < 120)
+        && (!('last_snapshot_id' in data) || data.last_snapshot_id == null || data.last_snapshot_id is string && data.last_snapshot_id.size() < 120)
+        && (!('migration_status' in data) || data.migration_status in ['idle', 'running', 'error'])
+        && (!('migration_error' in data) || data.migration_error == null || data.migration_error is string && data.migration_error.size() < 2000)
+        && (!('lock_owner' in data) || data.lock_owner == null || data.lock_owner is string && data.lock_owner.size() < 120)
+        && (!('lock_expires_at' in data) || data.lock_expires_at == null || data.lock_expires_at is timestamp)
+        && data.updated_at is timestamp;
+    }
+    match /system_config/{docId} {
+      // Public version/config info (boot version check + health).
+      allow read: if true;
+      // Registry writes (publish / rollback / migrations) are super-admin only.
+      allow write: if isSuperAdmin() && isValidAppState(request.resource.data);
+    }
+
+    // ---------------- version control: migration log (append-only) ----------------
+    match /system_migrations/{entryId} {
+      allow read: if isAdmin();
+      allow create: if isSuperAdmin()
+        && request.resource.data.keys().hasAll(['migration_id', 'from_schema', 'to_schema', 'status',
+              'started_at', 'finished_at', 'actor', 'docs_touched'])
+        && request.resource.data.keys().hasOnly(['migration_id', 'from_schema', 'to_schema', 'status',
+              'started_at', 'finished_at', 'duration_ms', 'actor', 'docs_touched', 'notes', 'error'])
+        && request.resource.data.migration_id is string && request.resource.data.migration_id.size() < 120
+        && request.resource.data.from_schema is int
+        && request.resource.data.to_schema is int
+        && request.resource.data.status in ['completed', 'failed', 'skipped']
+        && request.resource.data.started_at is timestamp
+        && request.resource.data.finished_at is timestamp
+        && request.resource.data.actor is map && request.resource.data.actor.uid is string
+        && request.resource.data.docs_touched is int;
+      allow update, delete: if false; // append-only
+    }
+
+    // ---------------- catch-all ----------------
     match /{path=**} {
       allow read, write: if false;
     }

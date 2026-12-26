@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Calculator, CheckCircle2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 interface TuitionCalculatorProps {
   initialCourse?: string;
@@ -13,8 +14,9 @@ const TuitionCalculator: React.FC<TuitionCalculatorProps> = ({ initialCourse = '
   const courses = [
     { id: 'ks1', name: 'KS1 Tuition', price: 15 },
     { id: 'ks2', name: 'KS2 Tuition', price: 15 },
-    { id: 'ks3', name: 'KS3 Tuition', price: 18 },
-    { id: 'gcse', name: 'GCSE Coaching', price: 20 },
+    { id: 'ks3', name: 'KS3 Tuition', price: 15 },
+    { id: 'gcse', name: 'GCSE Coaching', price: 15 },
+    { id: 'alevel', name: 'A Level (1-to-1)', price: 45 },
     { id: '11plus', name: '11+ Preparation', price: 20 },
     { id: 'sats', name: 'SATs Tuition', price: 15 },
     { id: 'urdu', name: 'Urdu Language', price: 12 },
@@ -22,6 +24,7 @@ const TuitionCalculator: React.FC<TuitionCalculatorProps> = ({ initialCourse = '
 
   const selectedCourse = courses.find(c => c.id === course) || courses[3];
   const monthlyPrice = selectedCourse.price * sessions * 4;
+  const weeklyPrice = selectedCourse.price * sessions;
 
   return (
     <div className="bg-white rounded-[3rem] border border-primary/10 shadow-2xl overflow-hidden">
@@ -70,6 +73,8 @@ const TuitionCalculator: React.FC<TuitionCalculatorProps> = ({ initialCourse = '
         </div>
 
         <div className="bg-primary/5 p-8 rounded-3xl border border-primary/10 text-center">
+          <p className="text-primary/50 font-bold uppercase tracking-widest text-xs mb-2">Estimated Weekly Total</p>
+          <div className="text-3xl font-black text-primary mb-4">£{weeklyPrice}</div>
           <p className="text-primary/50 font-bold uppercase tracking-widest text-xs mb-2">Estimated Monthly Total</p>
           <div className="text-5xl font-black text-primary mb-2">£{monthlyPrice}</div>
           <p className="text-primary/40 text-sm font-medium">Based on 4 weeks per month</p>
@@ -89,9 +94,9 @@ const TuitionCalculator: React.FC<TuitionCalculatorProps> = ({ initialCourse = '
           ))}
         </div>
 
-        <button className="btn-secondary w-full py-5 text-lg shadow-xl shadow-secondary/20">
-          Book Free Trial Now
-        </button>
+        <Link to="/book-assessment" className="btn-secondary w-full py-5 text-lg shadow-xl shadow-secondary/20 block text-center">
+          Book Free Assessment
+        </Link>
       </div>
     </div>
   );

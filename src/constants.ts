@@ -14,7 +14,7 @@ export const COURSES: Course[] = [
     icon: 'BookOpen',
     seoContent: 'Key Stage 1 (KS1) is the foundation of your child\'s education. Our Nottingham-based KS1 tuition focuses on making learning fun while building essential skills in English and Maths. We help Year 1 and Year 2 students develop confidence in phonics, reading, and basic arithmetic, ensuring they are well-prepared for the transition to KS2.',
     programFocus: 'Basics, fun learning, and confidence building.',
-    pricingStart: '60'
+    pricingStart: '120'
   },
   {
     id: 'ks2',
@@ -29,7 +29,7 @@ export const COURSES: Course[] = [
     icon: 'GraduationCap',
     seoContent: 'Our KS2 tuition in Nottingham is designed to bridge the gap between lower primary and secondary school. We focus on Year 3 to Year 6 students, providing intensive SATs preparation and strengthening core foundations in English and Mathematics. Our expert tutors help students master complex concepts and build the academic resilience needed for future success.',
     programFocus: 'Foundation, confidence, and SATs preparation.',
-    pricingStart: '60'
+    pricingStart: '120'
   },
   {
     id: 'ks3',
@@ -39,12 +39,12 @@ export const COURSES: Course[] = [
     fullDescription: 'Our KS3 program ensures students are well-prepared for the rigors of GCSEs. We cover core subjects with a focus on deep understanding and analytical skills.',
     syllabus: ['Algebra & Geometry', 'English Literature Analysis', 'Science (Bio, Chem, Phys)', 'History & Geography'],
     duration: 'Ongoing',
-    fees: '£18/hour',
+    fees: '£15/hour',
     timings: 'Mon-Fri: 5pm - 8pm',
     icon: 'Users',
     seoContent: 'Key Stage 3 is the bridge to GCSE success. Our Nottingham KS3 tuition program supports students in Year 7, 8, and 9 as they transition to more complex academic challenges. We focus on deepening subject knowledge in English, Maths, and Science, ensuring students have the analytical skills and conceptual understanding required for top GCSE grades.',
     programFocus: 'Transition to GCSE, analytical skills, and subject depth.',
-    pricingStart: '72'
+    pricingStart: '120'
   },
   {
     id: 'gcse',
@@ -54,12 +54,27 @@ export const COURSES: Course[] = [
     fullDescription: 'Specialized coaching for Year 10 and 11 students. We focus on exam techniques, past paper practice, and mastering complex topics to ensure top grades.',
     syllabus: ['Exam Board Specific Content', 'Past Paper Workshops', 'Revision Strategies', 'Time Management'],
     duration: '1-2 Years',
-    fees: '£20/hour',
+    fees: '£15/hour',
     timings: 'Mon-Sat: Flexible',
     icon: 'Award',
     seoContent: 'Achieve your target grades with our expert GCSE tuition in Nottingham. We provide comprehensive support for Year 10 and 11 students across all major exam boards (AQA, Edexcel, OCR). Our program focuses on exam technique, intensive past paper practice, and mastering difficult topics in Maths, English, and Sciences to ensure students reach their full potential.',
     programFocus: 'Exams, results, and intensive revision.',
-    pricingStart: '80'
+    pricingStart: '120'
+  },
+  {
+    id: 'alevel',
+    title: 'A Level Tuition',
+    slug: 'alevel',
+    description: 'One-to-one A Level tuition with subject specialists.',
+    fullDescription: 'Our A Level programme delivers focused one-to-one tuition with subject specialists for Year 12 and 13 students — combining deep subject knowledge, exam technique and university admissions support.',
+    syllabus: ['Exam Board Specific Content', 'Past Paper Mastery', 'University Admission Support', 'Study & Revision Skills'],
+    duration: '1-2 Years',
+    fees: 'from £45/hour',
+    timings: 'Flexible (incl. evenings)',
+    icon: 'Target',
+    seoContent: 'Achieve top grades with expert A Level tuition in Nottingham. Our subject specialists provide one-to-one A Level support for Year 12 and 13 students across all major exam boards — from £50/week — combining deep subject knowledge, exam technique and university admissions guidance.',
+    programFocus: 'Top grades, exam technique, and university readiness.',
+    pricingStart: '200'
   },
   {
     id: '11plus',
@@ -74,7 +89,7 @@ export const COURSES: Course[] = [
     icon: 'Target',
     seoContent: 'Prepare for grammar school success with our specialized 11+ tuition in Nottingham. We provide structured training in Verbal Reasoning, Non-Verbal Reasoning, English, and Mathematics. Our program includes regular mock exams and timed practice sessions to build the speed and accuracy required for competitive entrance exams.',
     programFocus: 'Grammar school prep, speed, and accuracy.',
-    pricingStart: '80'
+    pricingStart: '160'
   },
   {
     id: 'sats',
@@ -89,7 +104,7 @@ export const COURSES: Course[] = [
     icon: 'Target',
     seoContent: 'Prepare for SATs success with our specialized tuition in Nottingham. We provide structured training for Year 2 (KS1) and Year 6 (KS2) students. Our program includes regular mock tests, intensive revision of core topics, and strategies to build confidence and reduce exam anxiety.',
     programFocus: 'Exam techniques, mock tests, and core mastery.',
-    pricingStart: '60'
+    pricingStart: '120'
   },
   {
     id: 'urdu',

@@ -1,36 +1,52 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Facebook, Twitter, Instagram, Linkedin, Phone, Mail, MapPin, GraduationCap } from 'lucide-react';
+import { Facebook, Twitter, Instagram, Linkedin, Phone, Mail, MapPin } from 'lucide-react';
 import SlasaLogo from './SlasaLogo';
+import { useSiteSettings } from '../hooks/useSiteSettings';
 
 const Footer = () => {
+  const settings = useSiteSettings();
+
+  const socials = [
+    { key: 'facebook', url: settings.socials.facebook, Icon: Facebook, label: 'Facebook' },
+    { key: 'twitter', url: settings.socials.twitter, Icon: Twitter, label: 'Twitter' },
+    { key: 'instagram', url: settings.socials.instagram, Icon: Instagram, label: 'Instagram' },
+    { key: 'linkedin', url: settings.socials.linkedin, Icon: Linkedin, label: 'LinkedIn' },
+  ].filter((s) => s.url);
+
   return (
     <footer className="bg-neutral-900 text-white pt-20 pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           {/* Company Info */}
           <div className="space-y-6">
-            <Link to="/" className="flex items-center space-x-2">
-              <SlasaLogo className="h-12 w-auto" />
-              <span className="font-heading font-bold text-2xl tracking-tight">Slasa</span>
+            <Link to="/" className="flex items-center space-x-3" aria-label="Slasa Tuition Centre — Est. 2007">
+              <SlasaLogo className="h-16 w-auto" />
+              <span className="flex flex-col leading-none">
+                <span className="font-heading font-black text-2xl tracking-tight text-white">Slasa</span>
+                <span className="font-bold text-[11px] tracking-[0.3em] uppercase text-secondary mt-1.5">Est. 2007</span>
+              </span>
             </Link>
             <p className="text-white/80 leading-relaxed">
-              Providing expert tuition and academic support for students in Nottingham. Empowering the next generation through quality education and modern teaching methods.
+              Providing expert tuition and academic support for students in Nottingham since 2007. Empowering the next
+              generation through quality education and modern teaching methods.
             </p>
-            <div className="flex space-x-4">
-              <a href="#" className="bg-white/10 p-3 rounded-full hover:bg-primary hover:text-white transition-all duration-300 shadow-lg">
-                <Facebook size={20} />
-              </a>
-              <a href="#" className="bg-white/10 p-3 rounded-full hover:bg-primary hover:text-white transition-all duration-300 shadow-lg">
-                <Twitter size={20} />
-              </a>
-              <a href="#" className="bg-white/10 p-3 rounded-full hover:bg-primary hover:text-white transition-all duration-300 shadow-lg">
-                <Instagram size={20} />
-              </a>
-              <a href="#" className="bg-white/10 p-3 rounded-full hover:bg-primary hover:text-white transition-all duration-300 shadow-lg">
-                <Linkedin size={20} />
-              </a>
-            </div>
+            {socials.length > 0 && (
+              <div className="flex space-x-4">
+                {socials.map(({ key, url, Icon, label }) => (
+                  <a
+                    key={key}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Slasa Academy on ${label}`}
+                    className="bg-white/10 p-3 rounded-full hover:bg-primary transition-all duration-300 shadow-lg"
+                  >
+                    <Icon size={20} />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Quick Links */}
@@ -40,13 +56,14 @@ const Footer = () => {
               <span className="absolute -bottom-2 left-0 w-8 h-1 bg-secondary rounded-full"></span>
             </h3>
             <ul className="space-y-4">
+              <li><Link to="/book-assessment" className="text-white/80 hover:text-white hover:translate-x-1 inline-block transition-all font-bold">Book Free Assessment</Link></li>
               <li><Link to="/courses" className="text-white/80 hover:text-white hover:translate-x-1 inline-block transition-all">Our Courses</Link></li>
               <li><Link to="/certifications" className="text-white/80 hover:text-white hover:translate-x-1 inline-block transition-all">Certifications</Link></li>
               <li><Link to="/tuition" className="text-white/80 hover:text-white hover:translate-x-1 inline-block transition-all">Tuition Methodology</Link></li>
               <li><Link to="/retakes" className="text-white/80 hover:text-white hover:translate-x-1 inline-block transition-all">GCSE Retakes</Link></li>
               <li><Link to="/faq" className="text-white/80 hover:text-white hover:translate-x-1 inline-block transition-all">FAQs</Link></li>
               <li><Link to="/registration" className="text-white/80 hover:text-white hover:translate-x-1 inline-block transition-all">Enrollment</Link></li>
-              <li><Link to="/careers" className="text-white/80 hover:text-white hover:translate-x-1 inline-block transition-all">Careers</Link></li>
+              <li><Link to="/login" className="text-white/80 hover:text-white hover:translate-x-1 inline-block transition-all">Parent / Student Portal</Link></li>
             </ul>
           </div>
 
@@ -60,6 +77,7 @@ const Footer = () => {
               <li><Link to="/courses/ks2" className="text-white/80 hover:text-white hover:translate-x-1 inline-block transition-all">KS2 SATs Prep</Link></li>
               <li><Link to="/courses/sats" className="text-white/80 hover:text-white hover:translate-x-1 inline-block transition-all">SATs Tuition</Link></li>
               <li><Link to="/courses/gcse" className="text-white/80 hover:text-white hover:translate-x-1 inline-block transition-all">GCSE Coaching</Link></li>
+              <li><Link to="/courses/alevel" className="text-white/80 hover:text-white hover:translate-x-1 inline-block transition-all">A Level Tuition</Link></li>
               <li><Link to="/courses/11plus" className="text-white/80 hover:text-white hover:translate-x-1 inline-block transition-all">11+ Entrance Exam</Link></li>
               <li><Link to="/courses/urdu" className="text-white/80 hover:text-white hover:translate-x-1 inline-block transition-all">Urdu Language</Link></li>
             </ul>
@@ -76,22 +94,29 @@ const Footer = () => {
                 <div className="bg-white/10 p-2 rounded-lg text-secondary">
                   <MapPin size={20} />
                 </div>
-                <span className="text-white/80 text-sm leading-relaxed pt-1">64a-66b Northgate New, Basford Nottingham NC7 7FY</span>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white/80 text-sm leading-relaxed pt-1 hover:text-white"
+                >
+                  {settings.address}
+                </a>
               </li>
               <li className="flex items-start space-x-4">
                 <div className="bg-white/10 p-2 rounded-lg text-secondary">
                   <Phone size={20} />
                 </div>
                 <div className="flex flex-col space-y-1 pt-1">
-                  <span className="text-white/80 text-sm">07968 046444</span>
-                  <span className="text-white/80 text-sm">0115 916 8231</span>
+                  <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noopener noreferrer" className="text-white/80 text-sm hover:text-white">WhatsApp</a>
+                  <a href={`tel:${settings.phone.replace(/\s/g, '')}`} className="text-white/80 text-sm hover:text-white">{settings.phone}</a>
                 </div>
               </li>
               <li className="flex items-start space-x-4">
                 <div className="bg-white/10 p-2 rounded-lg text-secondary">
                   <Mail size={20} />
                 </div>
-                <span className="text-white/80 text-sm pt-1">info@slasa.co.uk</span>
+                <a href={`mailto:${settings.supportEmail}`} className="text-white/80 text-sm pt-1 hover:text-white">{settings.supportEmail}</a>
               </li>
             </ul>
           </div>

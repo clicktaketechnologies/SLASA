@@ -4,13 +4,21 @@ import { motion } from 'motion/react';
 import { User, GraduationCap, Phone, Mail, Calendar, BookOpen, FileText, CheckCircle, Clock, Award, Upload, AlertCircle } from 'lucide-react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { isEmail, isPhone } from '../lib/format';
 
 const Registration = () => {
+  usePageMeta({
+    title: 'Enrol Your Child | Slasa Academy Nottingham',
+    description: 'Register your interest online — our admissions team contacts you within 24–48 hours to arrange enrolment.',
+    canonicalPath: '/registration',
+  });
   const location = useLocation();
   const [activeTab, setActiveTab] = useState<'student' | 'teacher'>('student');
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [honey, setHoney] = useState('');
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -27,6 +35,12 @@ const Registration = () => {
     setSubmitting(true);
     setError(null);
 
+    // Honeypot: bots fill the hidden field — silently drop them.
+    if (honey.trim() !== '') {
+      setSubmitted(true);
+      return;
+    }
+
     const formData = new FormData(e.target as HTMLFormElement);
     const data: any = {
       type: activeTab,
@@ -42,30 +56,54 @@ const Registration = () => {
       data.gender = formData.get('gender');
       data.address = formData.get('address');
       data.city = formData.get('city');
-      data.state = formData.get('state');
+      data.county = formData.get('county');
       data.postalCode = formData.get('postalCode');
       data.country = formData.get('country');
       data.class = formData.get('class');
-      data.email = formData.get('email');
+      data.email = String(formData.get('email') || '').trim().toLowerCase();
       data.mobileNo = formData.get('mobileNo');
       data.phone = formData.get('mobileNo') || '';
       data.landlineNo = formData.get('landlineNo');
       data.courses = formData.get('courses');
+      data.childYear = formData.get('class');
+      data.courseInterest = formData.get('courses');
       data.additionalInfo = formData.get('additionalInfo');
       data.status = 'new';
       data.source = 'Student Registration';
+
+      // Client-side sanity checks (rules enforce shape server-side too)
+      if (!isEmail(data.email)) {
+        setSubmitting(false);
+        setError('Please enter a valid e-mail address.');
+        return;
+      }
+      if (!isPhone(String(data.mobileNo || ''))) {
+        setSubmitting(false);
+        setError('Please enter a valid UK mobile number (e.g. 07xxx xxxxxx).');
+        return;
+      }
+      const dobDate = new Date(String(data.dob));
+      const age = (Date.now() - dobDate.getTime()) / (365.25 * 24 * 3600 * 1000);
+      if (isNaN(dobDate.getTime()) || age < 3 || age > 100) {
+        setSubmitting(false);
+        setError('Please enter a valid date of birth.');
+        return;
+      }
     } else {
       data.fullName = formData.get('fullName');
       data.name = formData.get('fullName');
-      data.email = formData.get('email');
+      data.email = String(formData.get('email') || '').trim().toLowerCase();
       data.subjects = formData.getAll('subjects');
       data.levels = formData.getAll('levels');
       data.additionalInfo = formData.get('additionalInfo');
       data.phone = '';
       data.status = 'new';
       data.source = 'Teacher Job Application';
-      // CV upload would go here in a real app, for now we just mock the URL
-      data.cvUrl = "mock-cv-url";
+      if (!isEmail(data.email)) {
+        setSubmitting(false);
+        setError('Please enter a valid e-mail address.');
+        return;
+      }
     }
 
     try {
@@ -168,6 +206,17 @@ const Registration = () => {
           className="bg-white rounded-[2.5rem] border border-primary/10 shadow-lg p-8 md:p-12"
         >
           <form onSubmit={handleSubmit} className="space-y-8">
+            {/* Honeypot field — hidden from humans, catches bots */}
+            <input
+              type="text"
+              name="company"
+              value={honey}
+              onChange={(e) => setHoney(e.target.value)}
+              className="hidden"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+            />
             {activeTab === 'student' ? (
               <div className="space-y-8">
                 <div className="border-b border-primary/10 pb-4">
@@ -215,7 +264,7 @@ const Registration = () => {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <input name="city" required type="text" className="w-full px-5 py-4 rounded-2xl bg-primary/5 border border-primary/10 outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all" placeholder="City" />
-                    <input name="state" required type="text" className="w-full px-5 py-4 rounded-2xl bg-primary/5 border border-primary/10 outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all" placeholder="State / Province" />
+                    <input name="county" type="text" className="w-full px-5 py-4 rounded-2xl bg-primary/5 border border-primary/10 outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all" placeholder="County (optional)" />
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <input name="postalCode" required type="text" className="w-full px-5 py-4 rounded-2xl bg-primary/5 border border-primary/10 outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all" placeholder="Postal / Zip Code" />
@@ -255,11 +304,12 @@ const Registration = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-bold text-primary/80">Courses</label>
+                  <label className="text-sm font-bold text-primary/80">Course of Interest</label>
                   <select name="courses" required className="w-full px-5 py-4 rounded-2xl bg-primary/5 border border-primary/10 outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all">
                     <option value="maths">Maths</option>
                     <option value="english">English</option>
                     <option value="science">Science</option>
+                    <option value="11plus">11 Plus</option>
                     <option value="urdu">Urdu</option>
                     <option value="sats">SATs</option>
                   </select>
@@ -270,9 +320,12 @@ const Registration = () => {
                   <textarea name="additionalInfo" rows={4} className="w-full px-5 py-4 rounded-2xl bg-primary/5 border border-primary/10 outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all" placeholder="Additional Information"></textarea>
                 </div>
 
-                <div className="flex items-center space-x-3">
-                  <input required type="checkbox" id="agree" className="w-5 h-5 text-primary focus:ring-primary border-primary/20 rounded" />
-                  <label htmlFor="agree" className="text-black">I Agree To These <Link to="/faq" className="text-primary hover:underline font-bold">Policies</Link></label>
+                <div className="flex items-start space-x-3">
+                  <input required type="checkbox" id="agree" className="w-5 h-5 text-primary focus:ring-primary border-primary/20 rounded mt-1" />
+                  <label htmlFor="agree" className="text-sm text-neutral-600 leading-relaxed">
+                    I agree to the <Link to="/terms" className="text-primary hover:underline font-bold">Terms of Service</Link> and{' '}
+                    <Link to="/privacy" className="text-primary hover:underline font-bold">Privacy Policy</Link>, and consent to Slasa Academy contacting me about this registration.
+                  </label>
                 </div>
 
                 <div className="pt-6">
@@ -338,23 +391,23 @@ const Registration = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div className="space-y-2">
-                    <label className="text-sm font-bold text-primary/80">Upload your CV here *</label>
-                    <div className="border-2 border-dashed border-primary/10 rounded-3xl p-8 text-center hover:border-primary transition-all cursor-pointer bg-primary/5 group">
-                      <div className="bg-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm group-hover:scale-110 transition-transform">
+                    <label className="text-sm font-bold text-primary/80">How to send your CV *</label>
+                    <div className="border-2 border-dashed border-primary/10 rounded-3xl p-8 text-center bg-primary/5">
+                      <div className="bg-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
                         <Upload className="text-primary" size={20} />
                       </div>
-                      <p className="text-sm font-bold text-primary/80 mb-1">Click or drag a file to this area to upload.</p>
-                      <p className="text-xs text-primary/50">PDF, DOC, or DOCX (Max 5MB)</p>
+                      <p className="text-sm font-bold text-primary/80 mb-1">After submitting, email your CV</p>
+                      <p className="text-xs text-primary/60">PDF or DOC, max 5MB, to <a href="mailto:info@slasa.co.uk?subject=Teaching%20application%20CV" className="font-bold underline">info@slasa.co.uk</a> quoting your name.</p>
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-bold text-primary/80">Other Testimonials (e.g Certificates)</label>
-                    <div className="border-2 border-dashed border-primary/10 rounded-3xl p-8 text-center hover:border-primary transition-all cursor-pointer bg-primary/5 group">
-                      <div className="bg-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm group-hover:scale-110 transition-transform">
-                        <Upload className="text-primary" size={20} />
+                    <label className="text-sm font-bold text-primary/80">Certificates & references</label>
+                    <div className="border-2 border-dashed border-primary/10 rounded-3xl p-8 text-center bg-primary/5">
+                      <div className="bg-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
+                        <Award className="text-secondary" size={20} />
                       </div>
-                      <p className="text-sm font-bold text-primary/80 mb-1">Click or drag a file to this area to upload.</p>
-                      <p className="text-xs text-primary/50">Images or PDF (Max 10MB)</p>
+                      <p className="text-sm font-bold text-primary/80 mb-1">Attach certificates to the same email</p>
+                      <p className="text-xs text-primary/60">DBS certificate, qualifications and two references speed up your application.</p>
                     </div>
                   </div>
                 </div>

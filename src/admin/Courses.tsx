@@ -1,211 +1,285 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  BookOpen, 
-  Plus, 
-  Search, 
-  Edit2, 
-  Trash2, 
-  Loader2,
-  AlertCircle,
-  Save,
-  X,
-  Layers,
-  Clock,
-  DollarSign
-} from 'lucide-react';
-import { collection, query, orderBy, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'firebase/firestore';
+import React, { useMemo, useState } from 'react';
+import { BookOpen, Search, Pencil, Trash2, Plus, ExternalLink, Eye, EyeOff } from 'lucide-react';
+import { collection, query, orderBy, doc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { Link } from 'react-router-dom';
 import { db } from '../firebase';
-import { motion, AnimatePresence } from 'motion/react';
+import { logAudit } from '../lib/audit';
+import { fmtMoney } from '../lib/format';
+import {
+  useLiveQuery,
+  PageHeader,
+  DataTableCard,
+  TableHead,
+  Modal,
+  EmptyState,
+  Loading,
+  ErrorPanel,
+  Flash,
+  useFlash,
+  Field,
+  inputCls,
+  selectCls,
+  areaCls,
+  Toggle,
+} from './ui';
+import { Course, SessionMode } from '../types';
+import { COURSES } from '../constants';
 
-interface Course {
-  id: string;
+const CATEGORIES = ['KS1', 'KS2', 'KS3', 'GCSE', '11+', 'SATs', 'Urdu', 'Other'];
+const ICONS = ['BookOpen', 'GraduationCap', 'Users', 'Award', 'Target', 'Languages', 'Star'];
+
+interface FormState {
   title: string;
+  slug: string;
   category: string;
-  duration: string;
-  price: string;
   description: string;
+  fullDescription: string;
+  syllabus: string;
+  duration: string;
+  timings: string;
+  hourlyFee: string;
+  monthlyFee: string;
+  icon: string;
+  seoContent: string;
+  programFocus: string;
+  sortOrder: number;
+  active: boolean;
+  modes: SessionMode[];
 }
 
-const Courses = () => {
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingCourse, setEditingCourse] = useState<Course | null>(null);
-  const [formData, setFormData] = useState({
-    title: '',
-    category: 'GCSE',
-    duration: '',
-    price: '',
-    description: ''
-  });
+const emptyForm: FormState = {
+  title: '',
+  slug: '',
+  category: 'KS2',
+  description: '',
+  fullDescription: '',
+  syllabus: '',
+  duration: 'Ongoing',
+  timings: 'Mon-Fri: 4pm - 7pm',
+  hourlyFee: '',
+  monthlyFee: '',
+  icon: 'BookOpen',
+  seoContent: '',
+  programFocus: '',
+  sortOrder: 100,
+  active: true,
+  modes: ['centre'],
+};
 
-  useEffect(() => {
-    fetchCourses();
-  }, []);
+const slugify = (s: string) =>
+  s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-  const fetchCourses = async () => {
-    setLoading(true);
+const AdminCourses: React.FC = () => {
+  const [search, setSearch] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<Course | null>(null);
+  const [form, setForm] = useState<FormState>(emptyForm);
+  const [saving, setSaving] = useState(false);
+  const [flash, flashMsg] = useFlash();
+
+  const courses = useLiveQuery<Course>(
+    () => query(collection(db, 'courses'), orderBy('sortOrder', 'asc')),
+    []
+  );
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return courses.items;
+    return courses.items.filter((c) => [c.title, c.slug, c.category].filter(Boolean).some((v) => String(v).toLowerCase().includes(q)));
+  }, [courses.items, search]);
+
+  const seedFromDefaults = async () => {
+    if (!window.confirm('Copy the 7 built-in courses (KS1–GCSE, 11+, SATs, Urdu) into Firestore as editable records?')) return;
+    setSaving(true);
     try {
-      const q = query(collection(db, 'courses'), orderBy('title', 'asc'));
-      const snapshot = await getDocs(q);
-      const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Course[];
-      setCourses(items);
-    } catch (error) {
-      console.error('Error fetching courses:', error);
+      let i = 0;
+      for (const c of COURSES) {
+        await setDoc(doc(db, 'courses', c.slug), {
+          title: c.title,
+          slug: c.slug,
+          category: c.slug === '11plus' ? '11+' : c.slug === 'urdu' ? 'Urdu' : c.slug.toUpperCase(),
+          description: c.description,
+          fullDescription: c.fullDescription,
+          syllabus: c.syllabus,
+          duration: c.duration,
+          timings: c.timings,
+          hourlyFee: parseFloat((c.fees.match(/[\d.]+/) ?? ['0'])[0]),
+          monthlyFee: parseFloat(c.pricingStart ?? '0'),
+          icon: c.icon,
+          seoContent: c.seoContent ?? '',
+          programFocus: c.programFocus ?? '',
+          sortOrder: i * 10,
+          active: true,
+          modes: ['centre', 'online'],
+          createdAt: serverTimestamp(),
+        });
+        i++;
+      }
+      await logAudit('courses.seeded', 'courses', undefined, 'seeded 7 built-in courses');
+      flashMsg('Built-in courses copied — edit them freely now.');
+    } catch (err) {
+      flashMsg(`Seed failed: ${(err as Error).message}`);
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
-  const handleOpenModal = (course: Course | null = null) => {
-    if (course) {
-      setEditingCourse(course);
-      setFormData({
-        title: course.title,
-        category: course.category,
-        duration: course.duration,
-        price: course.price,
-        description: course.description
-      });
-    } else {
-      setEditingCourse(null);
-      setFormData({
-        title: '',
-        category: 'GCSE',
-        duration: '',
-        price: '',
-        description: ''
-      });
-    }
-    setIsModalOpen(true);
+  const openEdit = (c: Course | null) => {
+    setEditing(c);
+    setForm(
+      c
+        ? {
+            title: c.title,
+            slug: c.slug,
+            category: c.category ?? 'Other',
+            description: c.description,
+            fullDescription: c.fullDescription ?? '',
+            syllabus: (c.syllabus ?? []).join('\n'),
+            duration: c.duration ?? '',
+            timings: c.timings ?? '',
+            hourlyFee: String(c.hourlyFee ?? ''),
+            monthlyFee: String(c.monthlyFee ?? ''),
+            icon: c.icon ?? 'BookOpen',
+            seoContent: c.seoContent ?? '',
+            programFocus: c.programFocus ?? '',
+            sortOrder: c.sortOrder ?? 100,
+            active: c.active !== false,
+            modes: c.modes ?? ['centre'],
+          }
+        : emptyForm
+    );
+    setModalOpen(true);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    const slug = slugify(form.slug || form.title);
+    if (!slug) {
+      flashMsg('A title or slug is required.');
+      return;
+    }
+    setSaving(true);
     try {
-      if (editingCourse) {
-        await updateDoc(doc(db, 'courses', editingCourse.id), {
-          ...formData,
-          updatedAt: serverTimestamp()
-        });
-      } else {
-        await addDoc(collection(db, 'courses'), {
-          ...formData,
-          createdAt: serverTimestamp()
-        });
-      }
-      setIsModalOpen(false);
-      fetchCourses();
-    } catch (error) {
-      console.error('Error saving course:', error);
+      const data: Partial<Course> & { createdAt?: unknown } = {
+        title: form.title.trim(),
+        slug,
+        category: form.category,
+        description: form.description.trim(),
+        fullDescription: form.fullDescription.trim(),
+        syllabus: form.syllabus.split('\n').map((s) => s.trim()).filter(Boolean),
+        duration: form.duration.trim(),
+        timings: form.timings.trim(),
+        hourlyFee: form.hourlyFee ? Number(form.hourlyFee) : undefined,
+        monthlyFee: form.monthlyFee ? Number(form.monthlyFee) : undefined,
+        icon: form.icon,
+        seoContent: form.seoContent.trim(),
+        programFocus: form.programFocus.trim(),
+        sortOrder: Number(form.sortOrder) || 100,
+        active: form.active,
+        modes: form.modes,
+      };
+      await setDoc(doc(db, 'courses', slug), { ...data, createdAt: serverTimestamp() }, { merge: true });
+      await logAudit(editing ? 'course.updated' : 'course.created', 'courses', slug, `${form.title}`);
+      flashMsg(`${form.title} saved — live at /courses/${slug}`);
+      setModalOpen(false);
+    } catch (err) {
+      flashMsg(`Save failed: ${(err as Error).message}`);
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (window.confirm('Are you sure you want to delete this course?')) {
-      setLoading(true);
-      try {
-        await deleteDoc(doc(db, 'courses', id));
-        fetchCourses();
-      } catch (error) {
-        console.error('Error deleting course:', error);
-      } finally {
-        setLoading(false);
-      }
+  const remove = async (c: Course) => {
+    if (!window.confirm(`Delete “${c.title}”? The public site will fall back to the built-in course with this slug, if any.`)) return;
+    try {
+      await deleteDoc(doc(db, 'courses', c.id));
+      await logAudit('course.deleted', 'courses', c.id, `deleted ${c.title}`);
+      flashMsg('Course deleted');
+    } catch (err) {
+      flashMsg(`Delete failed: ${(err as Error).message}`);
     }
   };
 
   return (
-    <div className="space-y-10">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
-          <h1 className="text-3xl font-black text-neutral-900 tracking-tight mb-2">Course Management</h1>
-          <p className="text-neutral-500 font-medium">Create and manage academic courses and pricing.</p>
-        </div>
-        <button 
-          onClick={() => handleOpenModal()}
-          className="btn-primary px-8 py-3 text-sm font-bold shadow-lg shadow-primary/20 flex items-center space-x-2"
-        >
-          <Plus size={20} />
-          <span>Add New Course</span>
+    <div className="space-y-8">
+      <PageHeader title="Courses & Curriculum CMS" subtitle="These records drive the public course explorer and detail pages.">
+        <button onClick={seedFromDefaults} disabled={saving} className="bg-white border border-neutral-200 px-4 py-2.5 rounded-xl text-sm font-bold text-neutral-600 hover:bg-neutral-50 transition-all">
+          Seed built-in courses
         </button>
-      </div>
+        <button onClick={() => openEdit(null)} className="btn-primary px-6 py-2.5 text-sm font-bold shadow-lg shadow-secondary/20 flex items-center space-x-2">
+          <Plus size={16} />
+          <span>New Course</span>
+        </button>
+      </PageHeader>
 
-      <div className="bg-white rounded-[3rem] border border-neutral-100 shadow-sm overflow-hidden">
-        <div className="p-8 border-b border-neutral-100 flex items-center justify-between">
+      <Flash message={flash} />
+
+      <DataTableCard>
+        <div className="p-8 border-b border-neutral-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="relative w-full max-w-md">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
-            <input 
-              type="text" 
-              placeholder="Filter courses..." 
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search courses…"
               className="w-full bg-neutral-100 border-none rounded-2xl pl-12 pr-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 transition-all"
             />
           </div>
+          <p className="text-xs text-neutral-400 font-bold">
+            {courses.items.length === 0
+              ? 'No live records — the public site is using the built-in defaults.'
+              : `${courses.items.length} live record(s) — the public site reads these.`}
+          </p>
         </div>
-
         <div className="overflow-x-auto">
           <table className="w-full text-left">
-            <thead>
-              <tr className="bg-neutral-50">
-                <th className="px-8 py-4 text-xs font-black text-neutral-400 uppercase tracking-widest">Course Title</th>
-                <th className="px-8 py-4 text-xs font-black text-neutral-400 uppercase tracking-widest">Category</th>
-                <th className="px-8 py-4 text-xs font-black text-neutral-400 uppercase tracking-widest">Duration</th>
-                <th className="px-8 py-4 text-xs font-black text-neutral-400 uppercase tracking-widest">Price</th>
-                <th className="px-8 py-4 text-xs font-black text-neutral-400 uppercase tracking-widest text-right">Actions</th>
-              </tr>
-            </thead>
+            <TableHead cols={['Course', 'Category', 'Fees', 'Modes', 'Status', 'Actions']} alignRight />
             <tbody className="divide-y divide-neutral-100">
-              {loading && courses.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-8 py-20 text-center">
-                    <Loader2 className="animate-spin mx-auto text-primary" size={32} />
-                  </td>
-                </tr>
-              ) : courses.length > 0 ? courses.map((course) => (
-                <tr key={course.id} className="hover:bg-neutral-50 transition-all group">
-                  <td className="px-8 py-6">
+              {courses.loading ? (
+                <tr><td colSpan={6}><Loading /></td></tr>
+              ) : courses.error ? (
+                <tr><td colSpan={6} className="p-8"><ErrorPanel message={courses.error} /></td></tr>
+              ) : filtered.length > 0 ? filtered.map((c) => (
+                <tr key={c.id} className="hover:bg-neutral-50 transition-all">
+                  <td className="px-6 md:px-8 py-6">
                     <div className="flex items-center space-x-4">
                       <div className="bg-primary/5 p-3 rounded-xl text-primary">
                         <BookOpen size={20} />
                       </div>
                       <div>
-                        <p className="font-bold text-neutral-900">{course.title}</p>
-                        <p className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">Academic Program</p>
+                        <p className="font-bold text-neutral-900">{c.title}</p>
+                        <p className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">/{c.slug}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-8 py-6">
-                    <span className="px-3 py-1 bg-neutral-100 text-neutral-600 text-[10px] font-black uppercase tracking-widest rounded-full">
-                      {course.category}
+                  <td className="px-6 md:px-8 py-6">
+                    <span className="px-3 py-1 rounded-full bg-neutral-100 text-neutral-600 text-[10px] font-black uppercase tracking-widest">
+                      {c.category ?? '—'}
                     </span>
                   </td>
-                  <td className="px-8 py-6">
-                    <div className="flex items-center space-x-2 text-neutral-500 font-bold text-sm">
-                      <Clock size={14} className="text-neutral-300" />
-                      <span>{course.duration}</span>
-                    </div>
+                  <td className="px-6 md:px-8 py-6 text-sm font-bold text-neutral-700">
+                    {c.hourlyFee ? <p>{fmtMoney(c.hourlyFee)}/hr</p> : null}
+                    {c.monthlyFee ? <p className="text-neutral-400">{fmtMoney(c.monthlyFee)}/mo</p> : null}
+                    {!c.hourlyFee && !c.monthlyFee && <span className="text-neutral-300">—</span>}
                   </td>
-                  <td className="px-8 py-6">
-                    <div className="flex items-center space-x-1 text-neutral-900 font-black text-sm">
-                      <DollarSign size={14} className="text-neutral-400" />
-                      <span>{course.price}</span>
-                    </div>
+                  <td className="px-6 md:px-8 py-6 text-xs text-neutral-500 font-bold">
+                    {(c.modes ?? []).join(' + ') || 'centre'}
                   </td>
-                  <td className="px-8 py-6 text-right">
-                    <div className="flex items-center justify-end space-x-2">
-                      <button 
-                        onClick={() => handleOpenModal(course)}
-                        className="p-2 text-neutral-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all"
-                      >
-                        <Edit2 size={18} />
+                  <td className="px-6 md:px-8 py-6">
+                    <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${c.active !== false ? 'bg-green-50 text-green-600' : 'bg-neutral-100 text-neutral-400'}`}>
+                      {c.active !== false ? 'Live' : 'Hidden'}
+                    </span>
+                  </td>
+                  <td className="px-6 md:px-8 py-6">
+                    <div className="flex items-center justify-end gap-2">
+                      <Link to={`/courses/${c.slug}`} className="p-2 text-neutral-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all" title="View on site" aria-label={`View ${c.title}`}>
+                        <ExternalLink size={18} />
+                      </Link>
+                      <button onClick={() => openEdit(c)} className="p-2 text-neutral-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all" aria-label={`Edit ${c.title}`}>
+                        <Pencil size={18} />
                       </button>
-                      <button 
-                        onClick={() => handleDelete(course.id)}
-                        className="p-2 text-neutral-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
-                      >
+                      <button onClick={() => remove(c)} className="p-2 text-neutral-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all" aria-label={`Delete ${c.title}`}>
                         <Trash2 size={18} />
                       </button>
                     </div>
@@ -213,143 +287,121 @@ const Courses = () => {
                 </tr>
               )) : (
                 <tr>
-                  <td colSpan={5} className="px-8 py-20 text-center text-neutral-400">
-                    <AlertCircle size={48} className="mx-auto mb-4 opacity-20" />
-                    <p className="font-bold">No courses found.</p>
+                  <td colSpan={6}>
+                    <EmptyState
+                      message="No courses in the database."
+                      hint="Click “Seed built-in courses” to start from the current 7 courses, or create a new one."
+                    />
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
-      </div>
+      </DataTableCard>
 
-      {/* Course Editor Modal */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsModalOpen(false)}
-              className="absolute inset-0 bg-neutral-900/60 backdrop-blur-sm"
-            ></motion.div>
-            
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-white w-full max-w-2xl rounded-[3rem] shadow-2xl relative z-10"
-            >
-              <div className="p-10">
-                <div className="flex items-center justify-between mb-10">
-                  <div>
-                    <h2 className="text-3xl font-black text-neutral-900 tracking-tight">
-                      {editingCourse ? 'Edit Course' : 'Add New Course'}
-                    </h2>
-                    <p className="text-neutral-500 font-medium">Configure course details and pricing.</p>
-                  </div>
-                  <button onClick={() => setIsModalOpen(false)} className="p-3 text-neutral-400 hover:bg-neutral-100 rounded-full transition-all">
-                    <X size={24} />
-                  </button>
-                </div>
-
-                <form onSubmit={handleSubmit} className="space-y-8">
-                  <div className="grid grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <label className="text-xs font-black uppercase tracking-widest text-neutral-400 ml-4">Category</label>
-                      <select 
-                        value={formData.category}
-                        onChange={(e) => setFormData({...formData, category: e.target.value})}
-                        className="w-full bg-neutral-100 border-none rounded-2xl px-6 py-4 text-sm focus:ring-2 focus:ring-primary/20 transition-all"
-                      >
-                        <option value="GCSE">GCSE</option>
-                        <option value="A-Level">A-Level</option>
-                        <option value="Primary">Primary</option>
-                        <option value="Secondary">Secondary</option>
-                        <option value="Retakes">Retakes</option>
-                      </select>
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-xs font-black uppercase tracking-widest text-neutral-400 ml-4">Duration</label>
-                      <input 
-                        type="text" 
-                        required
-                        value={formData.duration}
-                        onChange={(e) => setFormData({...formData, duration: e.target.value})}
-                        className="w-full bg-neutral-100 border-none rounded-2xl px-6 py-4 text-sm focus:ring-2 focus:ring-primary/20 transition-all"
-                        placeholder="e.g. 12 Weeks"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <label className="text-xs font-black uppercase tracking-widest text-neutral-400 ml-4">Course Title</label>
-                      <input 
-                        type="text" 
-                        required
-                        value={formData.title}
-                        onChange={(e) => setFormData({...formData, title: e.target.value})}
-                        className="w-full bg-neutral-100 border-none rounded-2xl px-6 py-4 text-sm focus:ring-2 focus:ring-primary/20 transition-all"
-                        placeholder="e.g. Mathematics GCSE"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-xs font-black uppercase tracking-widest text-neutral-400 ml-4">Price (per month/total)</label>
-                      <input 
-                        type="text" 
-                        required
-                        value={formData.price}
-                        onChange={(e) => setFormData({...formData, price: e.target.value})}
-                        className="w-full bg-neutral-100 border-none rounded-2xl px-6 py-4 text-sm focus:ring-2 focus:ring-primary/20 transition-all"
-                        placeholder="e.g. 120"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-xs font-black uppercase tracking-widest text-neutral-400 ml-4">Description</label>
-                    <textarea 
-                      required
-                      value={formData.description}
-                      onChange={(e) => setFormData({...formData, description: e.target.value})}
-                      rows={4}
-                      className="w-full bg-neutral-100 border-none rounded-[2rem] px-6 py-6 text-sm focus:ring-2 focus:ring-primary/20 transition-all"
-                      placeholder="Course overview and syllabus details..."
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-end space-x-4 pt-6 border-t border-neutral-100">
-                    <button 
-                      type="button"
-                      onClick={() => setIsModalOpen(false)}
-                      className="px-8 py-4 text-sm font-bold text-neutral-500 hover:bg-neutral-100 rounded-2xl transition-all"
-                    >
-                      Cancel
-                    </button>
-                    <button 
-                      type="submit" 
-                      disabled={loading}
-                      className="btn-primary px-12 py-4 text-sm font-bold shadow-xl shadow-primary/20 flex items-center space-x-2"
-                    >
-                      {loading ? <Loader2 className="animate-spin" size={20} /> : (
-                        <>
-                          <Save size={20} />
-                          <span>Save Course</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </motion.div>
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? `Edit — ${editing.title}` : 'New Course'} subtitle="Published instantly to the public course pages." wide>
+        <form onSubmit={save} className="space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Field label="Course Title">
+              <input required maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value, slug: form.slug || slugify(e.target.value) })} className={inputCls} placeholder="e.g. KS2 Tuition" />
+            </Field>
+            <Field label="URL Slug">
+              <input required maxLength={80} value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className={inputCls} placeholder="ks2" />
+            </Field>
+            <Field label="Category">
+              <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={selectCls}>
+                {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+              </select>
+            </Field>
+            <Field label="Icon">
+              <select value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value })} className={selectCls}>
+                {ICONS.map((i) => <option key={i}>{i}</option>)}
+              </select>
+            </Field>
           </div>
-        )}
-      </AnimatePresence>
+
+          <Field label="Short Description (card / grid)">
+            <input required maxLength={200} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className={inputCls} placeholder="One-line summary shown on course cards" />
+          </Field>
+
+          <Field label="Full Description (detail page)">
+            <textarea rows={4} maxLength={2000} value={form.fullDescription} onChange={(e) => setForm({ ...form, fullDescription: e.target.value })} className={areaCls} placeholder="Longer paragraph for the course detail page" />
+          </Field>
+
+          <Field label="Syllabus (one topic per line)">
+            <textarea rows={5} value={form.syllabus} onChange={(e) => setForm({ ...form, syllabus: e.target.value })} className={areaCls} placeholder={'Fractions\nReading Comprehension\n…'} />
+          </Field>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Field label="Hourly Fee (£, optional)">
+              <input type="number" min="0" step="0.5" value={form.hourlyFee} onChange={(e) => setForm({ ...form, hourlyFee: e.target.value })} className={inputCls} placeholder="15" />
+            </Field>
+            <Field label="Monthly Fee (£, optional)">
+              <input type="number" min="0" step="1" value={form.monthlyFee} onChange={(e) => setForm({ ...form, monthlyFee: e.target.value })} className={inputCls} placeholder="60" />
+            </Field>
+            <Field label="Duration">
+              <input maxLength={60} value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} className={inputCls} placeholder="Ongoing / 6-12 months" />
+            </Field>
+            <Field label="Timings">
+              <input maxLength={80} value={form.timings} onChange={(e) => setForm({ ...form, timings: e.target.value })} className={inputCls} placeholder="Mon-Fri: 4pm - 7pm" />
+            </Field>
+          </div>
+
+          <Field label="Delivery modes">
+            <div className="flex gap-3">
+              {(['centre', 'online'] as SessionMode[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() =>
+                    setForm((f) => ({
+                      ...f,
+                      modes: f.modes.includes(m) ? f.modes.filter((x) => x !== m) : [...f.modes, m],
+                    }))
+                  }
+                  className={`px-6 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+                    form.modes.includes(m) ? 'bg-primary text-white border-primary' : 'bg-neutral-50 text-neutral-600 border-neutral-100'
+                  }`}
+                >
+                  {m === 'centre' ? 'At the centre' : 'Online'}
+                </button>
+              ))}
+            </div>
+          </Field>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Field label="Program Focus (one line)">
+              <input maxLength={120} value={form.programFocus} onChange={(e) => setForm({ ...form, programFocus: e.target.value })} className={inputCls} placeholder="Confidence, SATs preparation…" />
+            </Field>
+            <Field label="Directory order (lower first)">
+              <input type="number" min={0} max={999} value={form.sortOrder} onChange={(e) => setForm({ ...form, sortOrder: Number(e.target.value) })} className={inputCls} />
+            </Field>
+          </div>
+
+          <Field label="SEO content (long-tail text for the course page)">
+            <textarea rows={4} maxLength={4000} value={form.seoContent} onChange={(e) => setForm({ ...form, seoContent: e.target.value })} className={areaCls} placeholder="Keyword-rich paragraph about this course in Nottingham…" />
+          </Field>
+
+          <div className="flex items-center space-x-4">
+            <Toggle checked={form.active} onChange={(v) => setForm({ ...form, active: v })} label="Visible on site" />
+            <span className="text-sm font-bold text-neutral-700 flex items-center gap-2">
+              {form.active ? <Eye size={15} /> : <EyeOff size={15} />} Visible on the public site
+            </span>
+          </div>
+
+          <div className="flex justify-end gap-3 pt-2 border-t border-neutral-100">
+            <button type="button" onClick={() => setModalOpen(false)} className="px-6 py-3 text-sm font-bold text-neutral-500 hover:bg-neutral-100 rounded-2xl transition-all">
+              Cancel
+            </button>
+            <button type="submit" disabled={saving} className="btn-primary px-8 py-3 text-sm">
+              {saving ? 'Saving…' : 'Save Course'}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };
 
-export default Courses;
+export default AdminCourses;

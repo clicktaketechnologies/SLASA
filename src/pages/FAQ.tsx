@@ -1,9 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Minus, HelpCircle, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { db } from '../firebase';
+import { usePageMeta } from '../hooks/usePageMeta';
 
-const faqs = [
+// Built-in fallback: shown only while the Firestore 'faqs' collection is empty.
+// Anything created in the admin Content CMS replaces this list entirely.
+const builtInFaqs = [
   {
     question: "What age groups do you provide tuition for?",
     answer: "We provide comprehensive tuition for students from Key Stage 1 (Year 1) all the way up to GCSE (Year 11). This includes specialized preparation for the 11+ entrance exams."
@@ -26,7 +31,7 @@ const faqs = [
   },
   {
     question: "Where is the academy located in Nottingham?",
-    answer: "We are located at 64a-66b Northgate New, Basford Nottingham NC7 7FY. Our venue is easily accessible via major bus routes and is just a short walk from the city center."
+    answer: "We are located at 64a-66b Northgate New, Basford Nottingham NG7 7FY. Our venue is easily accessible via major bus routes and is just a short walk from the city center."
   },
   {
     question: "Do you offer a free trial class?",
@@ -80,7 +85,32 @@ const FAQItem = ({ question, answer, isOpen, onClick }: FAQItemProps) => {
 };
 
 const FAQ = () => {
+  usePageMeta({
+    title: 'FAQs | Slasa Academy Nottingham Tuition',
+    description: 'Answers to common questions about fees, sessions, safeguarding and enrolment at Slasa Academy.',
+    canonicalPath: '/faq',
+  });
+  const [faqs, setFaqs] = useState(builtInFaqs);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  useEffect(() => {
+    const unsub = onSnapshot(
+      query(collection(db, 'faqs'), orderBy('order', 'asc')),
+      (snap) => {
+        if (!snap.empty) {
+          setFaqs(
+            snap.docs
+              .map((d) => d.data() as { question: string; answer: string; active?: boolean })
+              .filter((f) => f.active !== false)
+          );
+        } else {
+          setFaqs(builtInFaqs);
+        }
+      },
+      () => setFaqs(builtInFaqs)
+    );
+    return () => unsub();
+  }, []);
 
   return (
     <div className="pt-24 pb-20">
