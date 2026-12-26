@@ -243,7 +243,7 @@ const Courses = () => {
           </div>
           <div className="text-center mt-12">
             <h3 className="text-2xl md:text-3xl font-black text-primary tracking-tight">
-              Helping students succeed with structured and personalized learning
+              Helping students succeed with structured and personalised learning
             </h3>
           </div>
         </div>
@@ -321,7 +321,7 @@ const Courses = () => {
         </div>
       </section>
 
-      {/* 4. PERSONALIZED LEARNING SECTION */}
+      {/* 4. PERSONALISED LEARNING SECTION */}
       <section className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
@@ -329,7 +329,7 @@ const Courses = () => {
               <img 
                 src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&q=80&w=1000" 
                 className="rounded-[3rem] shadow-2xl" 
-                alt="Personalized Learning" 
+                alt="Personalised Learning" 
               />
             </div>
             <div className="order-1 lg:order-2">
@@ -487,7 +487,7 @@ const Courses = () => {
             {[
               { step: '01', title: 'Book Free Trial', desc: 'Schedule a free assessment and trial session.' },
               { step: '02', title: 'Initial Assessment', desc: 'We identify strengths and areas for improvement.' },
-              { step: '03', title: 'Start Classes', desc: 'Begin your personalized learning journey.' }
+              { step: '03', title: 'Start Classes', desc: 'Begin your personalised learning journey.' }
             ].map((item, i) => (
               <div key={i} className="relative z-10 text-center">
                 <div className="w-20 h-20 bg-primary text-white rounded-full flex items-center justify-center mx-auto mb-8 text-2xl font-black shadow-xl shadow-primary/30 border-8 border-white">
@@ -607,8 +607,8 @@ const Courses = () => {
                   <MapPin className="text-primary mt-1" size={24} />
                   <div>
                     <h4 className="font-black text-primary mb-2">Our Nottingham Centre</h4>
-                    <p className="text-black text-sm font-medium mb-4">64a-66b Northgate New, Basford, Nottingham NG7 7FY</p>
-                    <a href="https://www.google.com/maps/search/?api=1&query=64a-66b+Northgate+New,+Basford,+Nottingham+NG7+7FY" target="_blank" rel="noreferrer" className="text-primary font-black text-sm hover:underline">Get Directions</a>
+                    <p className="text-black text-sm font-medium mb-4">SLASA Ltd, 64-66 Northgate, New Basford, Nottingham NG7 7FY</p>
+                    <a href="https://www.google.com/maps/search/?api=1&query=64-66+Northgate,+New+Basford,+Nottingham+NG7+7FY" target="_blank" rel="noreferrer" className="text-primary font-black text-sm hover:underline">Get Directions</a>
                   </div>
                 </div>
               </div>

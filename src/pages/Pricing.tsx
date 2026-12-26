@@ -167,8 +167,8 @@ const Pricing = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="relative rounded-[3.5rem] overflow-hidden shadow-2xl aspect-[21/9] mb-16">
             <img 
-              src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&q=80&w=1920" 
-              alt="Classroom Environment" 
+              src="/images/venue/slasa-centre.jpg" 
+              alt="Slasa Tuition Centre, Nottingham" 
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-12">

@@ -146,7 +146,7 @@ const Certifications = () => {
                     </div>
                     <div className="flex items-start space-x-3 text-primary/70">
                       <Clock className="shrink-0 mt-1" size={20} />
-                      <span className="font-medium">64a, 64b N Gate, New Basford, Nottingham NG7 7FY</span>
+                      <span className="font-medium">SLASA Ltd, 64-66 Northgate, New Basford, Nottingham NG7 7FY</span>
                     </div>
                   </div>
 

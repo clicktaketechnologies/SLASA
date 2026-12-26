@@ -83,7 +83,7 @@ const TuitionCalculator: React.FC<TuitionCalculatorProps> = ({ initialCourse = '
         <div className="space-y-3">
           {[
             'Weekly sessions with expert tutors',
-            'Personalized learning materials',
+            'Personalised learning materials',
             'Detailed progress reports',
             'Parent-teacher updates'
           ].map((item, i) => (

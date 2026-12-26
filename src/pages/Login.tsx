@@ -113,7 +113,7 @@ const Login = () => {
             transition={{ delay: 0.2 }}
             className="text-neutral-500 font-medium leading-relaxed"
           >
-            Access personalized lessons, submit homework online, receive expert tutor reviews, and track student visual galleries through our robust educational management platform.
+            Access personalised lessons, submit homework online, receive expert tutor reviews, and track student visual galleries through our robust educational management platform.
           </motion.p>
 
           <motion.div
@@ -127,7 +127,7 @@ const Login = () => {
                 <GraduationCap className="text-secondary" size={18} />
               </div>
               <div>
-                <h4 className="font-bold text-neutral-800 text-sm">Personalized Learning</h4>
+                <h4 className="font-bold text-neutral-800 text-sm">Personalised Learning</h4>
                 <p className="text-xs text-neutral-400">Lessons structured strictly by educational levels.</p>
               </div>
             </div>

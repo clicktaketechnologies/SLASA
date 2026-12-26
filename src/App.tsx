@@ -90,7 +90,7 @@ const SEO_ROUTES: Record<string, { title: string; description: string; path?: st
   '/pricing': { title: 'Tuition Fees & Plans | Slasa Academy Nottingham', description: 'Group lessons from £30/week, 11+ from £40/week, one-to-one from £40/week and A Level from £50/week. Free initial assessment and feedback.', path: '/pricing' },
   '/registration': { title: 'Enrol Your Child | Slasa Academy Nottingham', description: 'Register your interest online — our team contacts you within 24–48 hours.', path: '/registration' },
   '/about': { title: 'About Slasa Academy | Trusted Nottingham Tuition Centre', description: 'Meet Slasa Academy — our mission, leadership and results in Nottingham.' },
-  '/contact': { title: 'Contact Slasa Academy | Nottingham Tuition Centre', description: 'Call 0115 916 8231, email info@slasa.co.uk or send us a message.', path: '/contact' },
+  '/contact': { title: 'Contact Slasa Academy | Nottingham Tuition Centre', description: 'Call 0115 916 8231 or 0796 804 6444, email info@slasa.co.uk or send us a message.', path: '/contact' },
   '/tuition': { title: 'Our Tuition Methodology | Slasa Academy', description: 'How we teach: personalised plans, weekly sessions and measurable progress tracking.' },
   '/retakes': { title: 'GCSE Retake Support | Slasa Academy Nottingham', description: 'Structured GCSE retake programmes across AQA, Edexcel and OCR.' },
   '/careers': { title: 'Teaching Careers at Slasa Academy | Nottingham', description: 'Join our team of qualified, DBS-checked tutors.' },

@@ -213,6 +213,7 @@ export interface SiteSettings {
   academyName: string;
   supportEmail: string;
   phone: string;
+  mobile: string;
   whatsapp: string; // international format e.g. 447968046444
   address: string;
   announcement: {
@@ -236,8 +237,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   academyName: 'Slasa Academy',
   supportEmail: 'info@slasa.co.uk',
   phone: '0115 916 8231',
+  mobile: '0796 804 6444',
   whatsapp: '447968046444',
-  address: '64a-66b Northgate New, Basford, Nottingham NG7 7FY',
+  address: 'SLASA Ltd, 64-66 Northgate, New Basford, Nottingham NG7 7FY',
   announcement: {
     enabled: true,
     title: 'Academic Year 2026 — Enrollment Now Open!',

@@ -95,7 +95,7 @@ const StudentPortal = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <h1 className="text-3xl font-black text-neutral-900 tracking-tight mb-2">Student Dashboard</h1>
-          <p className="text-neutral-500 font-medium">Welcome back! Here's your personalized learning overview.</p>
+          <p className="text-neutral-500 font-medium">Welcome back! Here's your personalised learning overview.</p>
         </div>
         <div className="flex items-center space-x-3 bg-white p-2 rounded-2xl border border-neutral-100 shadow-sm">
           <div className="bg-green-50 text-green-600 p-2 rounded-xl">

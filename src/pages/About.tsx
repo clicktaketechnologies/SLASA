@@ -11,10 +11,10 @@ const About = () => {
   ];
 
   const galleryItems = [
-    { url: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&q=80&w=800', title: 'Modern Classrooms', category: 'Facilities' },
-    { url: 'https://images.unsplash.com/photo-1523050335392-9bf5674293ca?auto=format&fit=crop&q=80&w=800', title: 'Graduation Day', category: 'Student Life' },
-    { url: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=800', title: 'Interactive Learning', category: 'Facilities' },
-    { url: 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&q=80&w=800', title: 'Library Resources', category: 'Facilities' },
+    { url: '/images/gallery/dbs-teaching-staff.jpg', title: 'Professional, DBS checked teaching staff', category: 'Our Teachers' },
+    { url: '/images/gallery/individual-attention.jpg', title: 'Interactive learning with individual attention', category: 'Our Classrooms' },
+    { url: '/images/gallery/gcse-maths-lesson.jpg', title: 'GCSE Maths in Action', category: 'Lessons' },
+    { url: '/images/venue/slasa-centre.jpg', title: 'Our Tuition Centre', category: 'Our Centre' },
     { url: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=800', title: 'Group Collaboration', category: 'Student Life' },
     { url: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&q=80&w=800', title: 'Focused Study', category: 'Student Life' },
   ];
@@ -81,7 +81,7 @@ const About = () => {
               </div>
               <h3 className="text-2xl font-bold mb-6">Our Mission</h3>
               <p className="text-black text-lg leading-relaxed">
-                To inspire a love for learning and provide the tools necessary for academic success through personalized, expert-led tuition in a supportive environment.
+                To inspire a love for learning and provide the tools necessary for academic success through personalised, expert-led tuition in a supportive environment.
               </p>
             </div>
             <div className="bg-white p-12 rounded-[3rem] shadow-sm border border-primary/10">
@@ -90,7 +90,7 @@ const About = () => {
               </div>
               <h3 className="text-2xl font-bold mb-6">Our Vision</h3>
               <p className="text-black text-lg leading-relaxed">
-                To be Nottingham's most trusted academic partner, recognized for our commitment to student progress, cultural enrichment, and excellence in education through Slasa.
+                To be Nottingham's most trusted academic partner, recognised for our commitment to student progress, cultural enrichment, and excellence in education through Slasa.
               </p>
             </div>
           </div>

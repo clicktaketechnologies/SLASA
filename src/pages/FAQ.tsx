@@ -11,11 +11,11 @@ import { usePageMeta } from '../hooks/usePageMeta';
 const builtInFaqs = [
   {
     question: "What age groups do you provide tuition for?",
-    answer: "We provide comprehensive tuition for students from Key Stage 1 (Year 1) all the way up to GCSE (Year 11). This includes specialized preparation for the 11+ entrance exams."
+    answer: "We provide comprehensive tuition for students from Key Stage 1 (Year 1) all the way up to GCSE (Year 11). This includes specialised preparation for the 11+ entrance exams."
   },
   {
     question: "How large are your class sizes?",
-    answer: "We believe in personalized attention. Our classes are kept small, typically between 4 to 8 students, ensuring that every child gets the support they need while still benefiting from group interaction."
+    answer: "We believe in personalised attention. Our classes are kept small, typically between 4 to 8 students, ensuring that every child gets the support they need while still benefiting from group interaction."
   },
   {
     question: "Are all your tutors DBS checked?",
@@ -31,7 +31,7 @@ const builtInFaqs = [
   },
   {
     question: "Where is the academy located in Nottingham?",
-    answer: "We are located at 64a-66b Northgate New, Basford Nottingham NG7 7FY. Our venue is easily accessible via major bus routes and is just a short walk from the city center."
+    answer: "We are located at SLASA Ltd, 64-66 Northgate, New Basford, Nottingham NG7 7FY. Our venue is easily accessible via major bus routes and is just a short walk from the city center."
   },
   {
     question: "Do you offer a free trial class?",

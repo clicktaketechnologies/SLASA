@@ -11,7 +11,7 @@ const Tuition = () => {
       icon: Target
     },
     {
-      title: 'Personalized Learning Plan',
+      title: 'Personalised Learning Plan',
       desc: 'A tailored roadmap is created for each student based on their unique learning style.',
       icon: BookOpen
     },
@@ -36,10 +36,10 @@ const Tuition = () => {
 
   return (
     <div className="pt-24 pb-20">
-      <section className="bg-gradient-to-br from-primary via-brand-orange to-secondary text-white py-20 mb-12 relative overflow-hidden">
+      <section className="bg-gradient-to-br from-primary via-primary-light to-primary text-white py-20 mb-12 relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-brand-red rounded-full blur-[120px] opacity-20"></div>
-        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-brand-yellow rounded-full blur-[150px] opacity-20"></div>
+        <div className="absolute -top-24 -left-24 w-96 h-96 bg-white/10 rounded-full blur-[120px] opacity-20"></div>
+        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-secondary/20 rounded-full blur-[150px] opacity-20"></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Structured Tuition Methodology</h1>
           <p className="text-white/80 text-lg max-w-2xl mx-auto">

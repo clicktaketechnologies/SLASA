@@ -229,7 +229,7 @@ const Home = () => {
             </motion.div>
             <h2 className="text-4xl md:text-5xl font-black text-primary mb-6 tracking-tight">Our Accreditations & Trust</h2>
             <p className="text-black/70 max-w-2xl mx-auto font-medium text-lg">
-              SLASA Academy is committed to the highest standards of education and safety. We are proud to be recognized by leading UK educational bodies and ranked among the best in the country.
+              SLASA Academy is committed to the highest standards of education and safety. We are proud to be recognised by leading UK educational bodies and ranked among the best in the country.
             </p>
           </div>
 
@@ -374,6 +374,45 @@ const Home = () => {
             ))}
           </div>
 
+          {/* Quality Business Awards 2024 — #1 Best Rated */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="bg-gradient-to-br from-accent-yellow/10 via-white to-white p-10 md:p-12 rounded-[3.5rem] border-2 border-accent-yellow/30 shadow-sm flex flex-col md:flex-row items-center gap-10 mb-16 relative overflow-hidden"
+          >
+            <div className="absolute top-0 right-0 w-56 h-56 bg-accent-yellow/15 rounded-full -mr-24 -mt-24 blur-3xl"></div>
+            <div className="w-full md:w-72 shrink-0 relative z-10 rounded-[2rem] overflow-hidden shadow-xl border-4 border-white">
+              <img
+                src="/images/awards/quality-business-awards-2024.jpg"
+                alt="Quality Business Awards 2024 — #1 Best Rated Tutoring Service in Nottingham"
+                className="w-full h-auto object-cover"
+              />
+            </div>
+            <div className="text-center md:text-left relative z-10">
+              <span className="inline-flex items-center space-x-2 bg-accent-yellow text-primary px-4 py-2 rounded-full font-black text-xs uppercase tracking-[0.2em] mb-4 shadow-lg shadow-accent-yellow/30">
+                <Award size={16} /> #1 Best Rated 2024
+              </span>
+              <h3 className="text-3xl font-black text-primary mb-3 tracking-tight">Best Tutoring Service in Nottingham 2024</h3>
+              <p className="text-sm text-black/70 leading-relaxed font-medium mb-6 max-w-xl">
+                Awarded by <strong>Quality Business Awards 2024</strong> — Students Learning &amp; Skills Academy achieved an
+                overall quality score exceeding 95%, making it the top ranked tutoring service in Nottingham.
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {['Satisfaction', 'Service', 'Reputation', 'Quality'].map((label) => (
+                  <div key={label} className="bg-white rounded-2xl border border-accent-yellow/30 px-4 py-3 shadow-sm">
+                    <div className="flex items-center justify-center md:justify-start gap-0.5 mb-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} size={12} className="text-accent-yellow fill-accent-yellow" />
+                      ))}
+                    </div>
+                    <span className="text-[10px] font-black text-primary/70 uppercase tracking-widest">{label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+
           {/* Regulated Qualifications List - Premium Dark Card */}
           <div className="bg-primary text-white p-12 rounded-[4rem] relative overflow-hidden shadow-2xl shadow-primary/30">
             <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full -mr-48 -mt-48 blur-[100px]"></div>
@@ -383,7 +422,7 @@ const Home = () => {
               <div className="flex flex-col md:flex-row items-center justify-between mb-12 gap-6">
                 <div className="text-center md:text-left">
                   <h4 className="text-3xl font-black mb-2 tracking-tight">Regulated Qualifications</h4>
-                  <p className="text-white/60 font-medium">Nationally recognized certifications delivered with excellence.</p>
+                  <p className="text-white/60 font-medium">Nationally recognised certifications delivered with excellence.</p>
                 </div>
                 <div className="bg-white/10 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/20 flex items-center space-x-3">
                   <Award className="text-accent-yellow" size={24} />
@@ -559,7 +598,7 @@ const Home = () => {
               },
               { 
                 icon: Target, 
-                title: 'Personalized Learning', 
+                title: 'Personalised Learning', 
                 desc: 'We adapt our teaching style to every student, ensuring no one is left behind.',
                 color: 'bg-primary/10 text-primary'
               }
@@ -595,7 +634,7 @@ const Home = () => {
               { id: 'ks3', title: 'KS3', desc: 'Mastering advanced concepts and skills.', icon: Award },
               { id: 'gcse', title: 'GCSE', desc: 'Intensive preparation for final examinations.', icon: Target },
               { id: 'alevel', title: 'A Level', desc: 'One-to-one tuition with subject specialists.', icon: GraduationCap },
-              { id: '11plus', title: '11 Plus', desc: 'Specialized coaching for grammar school entry.', icon: Sparkles },
+              { id: '11plus', title: '11 Plus', desc: 'Specialised coaching for grammar school entry.', icon: Sparkles },
               { id: 'sats', title: 'SATs Tuition', desc: 'Expert preparation for Year 2 and Year 6 SATs.', icon: Award },
               { id: 'urdu', title: 'Urdu Language', desc: 'Cultural and linguistic mastery for all ages.', icon: Languages },
             ].map((course) => (
@@ -856,7 +895,7 @@ const Home = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               { name: 'Adam S.', subject: 'GCSE Maths', result: 'Grade 4 → Grade 9', desc: 'Adam struggled with confidence but achieved top marks after 6 months with us.' },
-              { name: 'Sara K.', subject: '11 Plus', result: 'Pass (Grammar Entry)', desc: 'Sara secured her place at her first-choice grammar school with our specialized prep.' },
+              { name: 'Sara K.', subject: '11 Plus', result: 'Pass (Grammar Entry)', desc: 'Sara secured her place at her first-choice grammar school with our specialised prep.' },
               { name: 'Zain M.', subject: 'KS2 English', result: 'Exceeding Expectations', desc: 'Zain went from falling behind to being top of his class in literacy.' }
             ].map((story, idx) => (
               <div key={idx} className="bg-white p-10 rounded-[2.5rem] shadow-sm border border-primary/10">

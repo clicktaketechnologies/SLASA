@@ -110,6 +110,7 @@ const Footer = () => {
                 <div className="flex flex-col space-y-1 pt-1">
                   <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noopener noreferrer" className="text-white/80 text-sm hover:text-white">WhatsApp</a>
                   <a href={`tel:${settings.phone.replace(/\s/g, '')}`} className="text-white/80 text-sm hover:text-white">{settings.phone}</a>
+                  <a href={`tel:${settings.mobile.replace(/\s/g, '')}`} className="text-white/80 text-sm hover:text-white">{settings.mobile}</a>
                 </div>
               </li>
               <li className="flex items-start space-x-4">

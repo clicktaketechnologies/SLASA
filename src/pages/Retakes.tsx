@@ -23,10 +23,9 @@ const Retakes = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div className="relative">
               <img 
-                src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&q=80&w=1000" 
-                alt="Student studying hard" 
+                src="/images/gallery/gcse-maths-lesson.jpg" 
+                alt="GCSE maths lesson at Slasa Tuition Centre" 
                 className="rounded-[3rem] shadow-2xl"
-                referrerPolicy="no-referrer"
               />
               <div className="absolute -bottom-10 -right-10 bg-white p-8 rounded-3xl shadow-xl border border-primary/10 hidden md:block">
                 <div className="flex items-center space-x-4">
@@ -51,7 +50,7 @@ const Retakes = () => {
                 {[
                   { title: 'Intensive Revision', desc: 'Focused sessions covering the entire syllabus in a condensed timeframe.' },
                   { title: 'Exam Technique Mastery', desc: 'Learn how to read questions correctly and structure high-scoring answers.' },
-                  { title: 'Small Group Support', desc: 'Maximum 6 students per group for personalized attention.' },
+                  { title: 'Small Group Support', desc: 'Maximum 6 students per group for personalised attention.' },
                   { title: 'Regular Mock Exams', desc: 'Build exam stamina and reduce anxiety through frequent practice.' }
                 ].map((item, idx) => (
                   <div key={idx} className="flex items-start space-x-4">
@@ -77,7 +76,7 @@ const Retakes = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl font-bold mb-4">Core Retake Subjects</h2>
-            <p className="text-primary/70">We specialize in the most critical GCSE subjects for college entry.</p>
+            <p className="text-primary/70">We specialise in the most critical GCSE subjects for college entry.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[

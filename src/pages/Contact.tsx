@@ -73,7 +73,8 @@ const Contact: React.FC = () => {
   };
 
   const contactCards = [
-    { icon: Phone, label: 'Call Us', value: settings.phone, href: `tel:${settings.phone.replace(/\s/g, '')}`, hint: 'Mon–Sat, centre opening hours' },
+    { icon: Phone, label: 'Call Us', value: settings.phone, href: `tel:${settings.phone.replace(/\s/g, '')}`, hint: 'Mon–Sun, centre opening hours' },
+    { icon: Phone, label: 'Mobile', value: settings.mobile, href: `tel:${settings.mobile.replace(/\s/g, '')}`, hint: 'Call or WhatsApp, Mon–Sun' },
     { icon: Mail, label: 'Email Us', value: settings.supportEmail, href: `mailto:${settings.supportEmail}`, hint: 'We reply within one working day' },
     { icon: MapPin, label: 'Visit Us', value: settings.address, href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(settings.address), hint: 'Free on-street parking nearby' },
   ];
@@ -104,7 +105,7 @@ const Contact: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Contact cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-14">
           {contactCards.map((card, i) => (
             <motion.a
               key={card.label}
@@ -262,7 +263,7 @@ const Contact: React.FC = () => {
             <div className="bg-white rounded-[2.5rem] border border-neutral-100 shadow-sm overflow-hidden">
               <iframe
                 title="Slasa Academy centre location map"
-                src="https://www.google.com/maps?q=64a-66b+Northgate+New,+Basford,+Nottingham+NG7+7FY&output=embed"
+                src="https://www.google.com/maps?q=64-66+Northgate,+New+Basford,+Nottingham+NG7+7FY&output=embed"
                 className="w-full h-64 md:h-80 border-0"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
@@ -276,11 +277,24 @@ const Contact: React.FC = () => {
                 </div>
                 <h3 className="font-black text-neutral-900">Centre Hours</h3>
               </div>
+              <p className="text-xs font-black text-primary uppercase tracking-widest mb-4">Face-to-Face Sessions</p>
               <div className="space-y-3 text-sm">
                 {[
-                  ['Monday – Friday', '4:00 PM – 8:00 PM'],
-                  ['Saturday', '10:00 AM – 4:00 PM'],
-                  ['Sunday', 'Closed (online only)'],
+                  ['Monday – Friday', '9:00 AM – 8:00 PM'],
+                  ['Saturday', '8:30 AM – 4:30 PM'],
+                  ['Sunday', '12:00 PM – 4:00 PM'],
+                ].map(([day, time]) => (
+                  <div key={day} className="flex items-center justify-between border-b border-neutral-50 pb-3">
+                    <span className="font-bold text-neutral-700">{day}</span>
+                    <span className="text-neutral-500 font-medium">{time}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs font-black text-primary uppercase tracking-widest mt-8 mb-4">Online Sessions</p>
+              <div className="space-y-3 text-sm">
+                {[
+                  ['Saturday', '10:00 AM – 4:30 PM'],
+                  ['Sunday', '12:00 PM – 4:00 PM'],
                 ].map(([day, time]) => (
                   <div key={day} className="flex items-center justify-between border-b border-neutral-50 pb-3">
                     <span className="font-bold text-neutral-700">{day}</span>

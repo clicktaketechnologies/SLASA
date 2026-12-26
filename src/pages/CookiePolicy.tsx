@@ -68,7 +68,7 @@ const CookiePolicy = () => {
               </tr>
               <tr>
                 <td className="border border-primary/10 p-3 font-bold">Preference Cookies</td>
-                <td className="border border-primary/10 p-3">Store your settings and preferences for a more personalized experience.</td>
+                <td className="border border-primary/10 p-3">Store your settings and preferences for a more personalised experience.</td>
               </tr>
             </tbody>
           </table>

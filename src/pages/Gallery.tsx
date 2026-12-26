@@ -16,10 +16,10 @@ const Gallery = () => {
   const [loading, setLoading] = useState(true);
 
   const fallbackImages = [
-    { id: '1', url: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&q=80&w=800', title: 'Interactive Learning' },
-    { id: '2', url: 'https://images.unsplash.com/photo-1523050335392-9bf5674293ca?auto=format&fit=crop&q=80&w=800', title: 'Graduation Ceremony' },
-    { id: '3', url: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=800', title: 'Modern Classrooms' },
-    { id: '4', url: 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&q=80&w=800', title: 'Library Resources' },
+    { id: '1', url: '/images/gallery/dbs-teaching-staff.jpg', title: 'Professional, DBS checked teaching staff' },
+    { id: '2', url: '/images/gallery/individual-attention.jpg', title: 'Interactive learning with individual attention' },
+    { id: '3', url: '/images/gallery/gcse-maths-lesson.jpg', title: 'GCSE Maths Lesson' },
+    { id: '4', url: '/images/venue/slasa-centre.jpg', title: 'Our Tuition Centre' },
     { id: '5', url: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=800', title: 'Group Study' },
     { id: '6', url: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&q=80&w=800', title: 'Focused Sessions' },
     { id: '7', url: 'https://images.unsplash.com/photo-1544531585-9847b68c8c86?auto=format&fit=crop&q=80&w=800', title: 'Student Collaboration' },

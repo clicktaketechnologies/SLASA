@@ -20,15 +20,33 @@ const Careers = () => {
 
   return (
     <div className="pt-24 pb-20">
-      <section className="bg-gradient-to-br from-primary via-secondary to-accent-yellow text-white py-20 mb-12 relative overflow-hidden shadow-2xl shadow-primary/20">
+      <section className="bg-gradient-to-br from-primary via-primary-light to-primary text-white py-20 mb-12 relative overflow-hidden shadow-2xl shadow-primary/20">
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-brand-red rounded-full blur-[120px] opacity-20"></div>
-        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-brand-orange rounded-full blur-[150px] opacity-20"></div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Join Our Team</h1>
-          <p className="text-white/80 text-lg max-w-2xl mx-auto">
-            Passionate about education? We're always looking for talented tutors to join our growing academy in Nottingham.
-          </p>
+        <div className="absolute -top-24 -left-24 w-96 h-96 bg-white/10 rounded-full blur-[120px] opacity-20"></div>
+        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-secondary/20 rounded-full blur-[150px] opacity-20"></div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="flex flex-col lg:flex-row items-center gap-12">
+            <div className="lg:w-1/2 text-center lg:text-left">
+              <h1 className="text-4xl md:text-5xl font-bold mb-4">Join Our Team</h1>
+              <p className="text-white/80 text-lg max-w-2xl mx-auto lg:mx-0 mb-8">
+                Passionate about education? We're always looking for talented tutors to join our growing academy in Nottingham.
+              </p>
+              <div className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/20">
+                <span className="flex h-2 w-2 rounded-full bg-secondary animate-pulse shrink-0"></span>
+                <span className="text-[11px] md:text-xs font-bold uppercase tracking-widest">Professional, DBS checked teaching staff</span>
+              </div>
+            </div>
+            <div className="lg:w-1/2 relative">
+              <div className="relative z-10 rounded-[3rem] overflow-hidden shadow-2xl border-8 border-white/10 group">
+                <img
+                  src="/images/staff/careers-tutor.jpg"
+                  alt="Professional tutor at Slasa Academy"
+                  className="w-full h-[420px] object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent"></div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -112,12 +130,16 @@ const Careers = () => {
                   <Phone size={18} className="text-secondary" />
                   <a href="tel:01159168231" className="font-bold hover:text-secondary">0115 916 8231</a>
                 </div>
+                <div className="flex items-center space-x-4 mt-2">
+                  <Phone size={18} className="text-secondary" />
+                  <a href="tel:07968046444" className="font-bold hover:text-secondary">0796 804 6444</a>
+                </div>
               </div>
             </div>
             <div className="lg:w-1/2 p-12 md:p-16 flex flex-col justify-center items-center text-center">
               <div className="bg-primary/5 p-10 rounded-[2rem] border border-primary/10">
                 <h3 className="text-2xl font-bold mb-6">Start Your Application</h3>
-                <p className="text-black mb-10">Use our specialized teacher registration portal to submit your details and CV.</p>
+                <p className="text-black mb-10">Use our specialised teacher registration portal to submit your details and CV.</p>
                 <Link to="/registration" className="btn-primary inline-flex items-center">
                   Go to Application Form <ArrowRight className="ml-2" size={20} />
                 </Link>
