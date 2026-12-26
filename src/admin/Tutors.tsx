@@ -256,7 +256,7 @@ const Tutors: React.FC = () => {
         <form onSubmit={save} className="space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Field label="Full Name">
-              <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} placeholder="e.g. Dr. Sarah Ahmed" />
+              <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} placeholder="e.g. Zahid Qureshi" />
             </Field>
             <Field label="Job Title">
               <input required maxLength={100} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className={inputCls} placeholder="e.g. Lead Maths Tutor" />

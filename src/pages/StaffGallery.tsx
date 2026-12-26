@@ -19,9 +19,9 @@ const StaffGallery = () => {
   const [loading, setLoading] = useState(true);
 
   const fallbackStaff = [
-    { id: '1', name: 'Dr. Sarah Ahmed', role: 'Head of Academy', bio: 'PhD in Education with 15+ years of experience in academic leadership.', image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400' },
-    { id: '2', name: 'Mr. David Wilson', role: 'Lead Maths Tutor', bio: 'Specialist in GCSE and A-Level Mathematics with a focus on exam techniques.', image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=400' },
-    { id: '3', name: 'Ms. Fatima Khan', role: 'Urdu Language Head', bio: 'Native speaker and linguist dedicated to preserving cultural heritage through language.', image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=400' },
+    { id: '1', name: 'Zahid Qureshi', role: 'Head of Academy', bio: 'Leads the academy and its teaching team, helping every child achieve their full potential.', image: '/images/staff/zahid-qureshi.jpg' },
+    { id: '2', name: 'Atiq ur Rahman', role: 'Lead English Tutor', bio: 'Heads our English teaching, building students\u2019 reading, writing and exam confidence.', image: '/images/staff/atiq-ur-rahman.jpg' },
+    { id: '3', name: 'Mahrukh Touqeer', role: 'Urdu & Maths Language Head', bio: 'Leads our Urdu and Maths programmes with patience, energy and a love of language.', image: '/images/staff/mahrukh-touqeer.jpg' },
     { id: '4', name: 'Mr. James Taylor', role: 'Science Coordinator', bio: 'Expert in Physics and Chemistry with a passion for making science accessible.', image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=400' },
     { id: '5', name: 'Ms. Emily Chen', role: 'English Literature Lead', bio: 'Published author and educator specializing in creative writing and analysis.', image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=400' },
     { id: '6', name: 'Mr. Robert Brown', role: 'Primary Education Specialist', bio: 'Dedicated to building strong foundations in KS1 and KS2 students.', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=400' }

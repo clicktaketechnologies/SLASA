@@ -186,14 +186,12 @@ export async function seedIfEmpty(db) {
 
   // ---------- staff ----------
   const staff = [
-    { name: 'Dr. Sarah Ahmed', role: 'Head of Academy', bio: 'PhD in Education, 15+ years teaching across Nottingham schools. Leads our curriculum and teacher training.', subjects: ['Maths', 'Science'], availability: 'Mon–Thu 4–8pm', order: 0 },
-    { name: 'Mr. David Wilson', role: 'Lead Maths Tutor', bio: 'MMath, ex-head of department. Specialist in GCSE and A-level Maths with a 95% pass-rate track record.', subjects: ['Maths'], availability: 'Tue–Sat', order: 10 },
-    { name: 'Ms. Fatima Khan', role: 'Urdu Language Head', bio: 'Native Urdu speaker and qualified language teacher. Runs our Urdu programme for all ages.', subjects: ['Urdu'], availability: 'Weekends & evenings', order: 20 },
-    { name: 'Mr. James Osei', role: '11+ & SATs Specialist', bio: 'Primary specialist with a decade of 11+ and SATs preparation experience across grammar school catchments.', subjects: ['11+ Verbal', '11+ Non-Verbal', 'SATs'], availability: 'Mon–Fri 4–7pm', order: 30 },
-    { name: 'Mrs. Emma Clarke', role: 'English Tutor', bio: 'MA English Literature. Focuses on comprehension, writing and GCSE English language and literature.', subjects: ['English'], availability: 'Wed–Sat', order: 40 },
+    { name: 'Zahid Qureshi', role: 'Head of Academy', bio: 'Leads the academy and its teaching team, helping every child achieve their full potential.', image: '/images/staff/zahid-qureshi.jpg', subjects: ['Maths', 'Science', 'English'], availability: 'Mon–Fri', order: 0 },
+    { name: 'Atiq ur Rahman', role: 'Lead English Tutor', bio: 'Heads our English teaching, building students\u2019 reading, writing and exam confidence.', image: '/images/staff/atiq-ur-rahman.jpg', subjects: ['English'], availability: 'Mon–Sat', order: 10 },
+    { name: 'Mahrukh Touqeer', role: 'Urdu & Maths Language Head', bio: 'Leads our Urdu and Maths programmes with patience, energy and a love of language.', image: '/images/staff/mahrukh-touqeer.jpg', subjects: ['Urdu', 'Maths'], availability: 'Mon–Sat', order: 20 },
   ];
   for (const [i, s] of staff.entries()) {
-    await put(db, 'staff', `staff-${i + 1}`, { ...s, image: '', dbVerified: true, active: true, createdAt: ts(new Date(now - 120 * day)) });
+    await put(db, 'staff', `staff-${i + 1}`, { ...s, dbVerified: true, active: true, createdAt: ts(new Date(now - 120 * day)) });
   }
 
   // ---------- sessions ----------
@@ -324,7 +322,7 @@ export async function seedIfEmpty(db) {
     date: '2025-12-12',
     title: 'GCSE Results: Our Best Year Yet',
     category: 'Results',
-    author: 'Dr. Sarah Ahmed',
+    author: 'Slasa Academy',
     content: '90% of our GCSE students achieved their target grade or above this summer, with 14 students achieving Grade 8-9 in Maths. Congratulations to all our hardworking students!',
     image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&q=80&w=800',
   });
