@@ -1,43 +1,50 @@
-import { initializeApp } from 'firebase/app';
-import { initializeFirestore, doc, getDocFromServer } from 'firebase/firestore';
-import { getAuth, connectAuthEmulator } from 'firebase/auth';
-import { connectFirestoreEmulator } from 'firebase/firestore';
-import firebaseConfig from '../firebase-applet-config.json';
+// ============================================================
+// SLASA Academy — client data & auth entrypoints
+// ============================================================
+// v3: Firebase Auth + Firestore have been fully replaced by the
+// Turso-backed API. This module now provides drop-in stand-ins:
+//
+//   db    — inert token. Every firestore call site passes it as
+//           the first argument to collection()/doc()/etc., which
+//           are now served by src/lib/firestoreShim.ts (aliased
+//           in vite.config.ts from 'firebase/firestore').
+//   auth  — session singleton kept in sync by AuthContext.
+//           Portals read auth.currentUser (uid / email /
+//           displayName) exactly as they did with Firebase.
+//
+// Real TypeScript types still come from the firebase package
+// (devDependency, types-only) so all 36 call sites keep
+// compiling unchanged.
+// ============================================================
+import type { Firestore } from 'firebase/firestore';
+import type { SessionUser } from './lib/api';
 
-const app = initializeApp(firebaseConfig);
-// Use the provided firestoreDatabaseId if it exists, otherwise default to '(default)'
-const databaseId =
-  (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId || '(default)';
-// Long polling works around WebSocket blocking in sandboxed iframe
-// previews (AI Studio). It is harmless on Firebase Hosting.
-export const db = initializeFirestore(app, {
-  experimentalForceLongPolling: true,
-}, databaseId);
-export const auth = getAuth(app);
+// Inert database token — the runtime implementation is the
+// Turso-backed REST shim; type-checking sees a Firestore.
+export const db = {} as unknown as Firestore;
 
-// NOTE: firebase-applet-config.json carries the full 39-char web API key.
-// Firebase web API keys are public client identifiers (they ship in every
-// deployed build regardless) — access to data is gated by Authentication +
-// the hardened firestore.rules, not by this key. If you fork the repo,
-// replace the whole file with the config from your own Firebase console
-// (Project settings → General → Your apps → Web app).
-const useEmulators = import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === 'true';
+// ---------------- auth singleton ----------------
+type AuthListener = (user: SessionUser | null) => void;
 
-// Local emulator support: run `firebase emulators:start` then the dev
-// server — connects automatically, never in production builds.
-if (useEmulators) {
-  try {
-    if (!/^AIza[0-9A-Za-z_-]{35}$/.test(firebaseConfig.apiKey ?? '')) {
-      // eslint-disable-next-line no-console
-      console.warn('firebase-applet-config.json has an invalid API key — using emulator dummy key.');
-    }
-    connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
-    connectFirestoreEmulator(db, '127.0.0.1', 8080);
-  } catch {
-    /* already connected */
+class AuthSingleton {
+  currentUser: SessionUser | null = null;
+  private listeners = new Set<AuthListener>();
+
+  _setUser(user: SessionUser | null): void {
+    this.currentUser = user;
+    this.listeners.forEach((cb) => cb(user));
+  }
+
+  onAuthStateChanged(cb: AuthListener): () => void {
+    this.listeners.add(cb);
+    cb(this.currentUser);
+    return () => this.listeners.delete(cb);
   }
 }
 
+export const auth = new AuthSingleton();
+
+// ---------------- error normalisation (unchanged API) ----------------
 export enum OperationType {
   CREATE = 'create',
   UPDATE = 'update',
@@ -55,9 +62,9 @@ interface FirestoreErrorInfo {
 }
 
 /**
- * Normalised error logging. v1 dumped the full auth object (e-mails,
- * provider data) into the console — a PII leak on shared devices.
- * v2 logs only the error code, message and target path.
+ * Normalised error logging — logs only the error code, message
+ * and target path (no PII), then re-throws for the caller's
+ * catch block.
  */
 export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
   const err = error as { code?: string; message?: string } | null;
@@ -67,26 +74,11 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
     operationType,
     path,
   };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  console.error('Database Error: ', JSON.stringify(errInfo));
   throw new Error(JSON.stringify(errInfo));
 }
 
-// One-shot connectivity probe, dev only (v1 logged on every page load).
 if (import.meta.env.DEV) {
-  (async () => {
-    try {
-      await getDocFromServer(doc(db, 'pages', 'health-check'));
-      console.info('Firestore connection OK:', databaseId);
-    } catch (error) {
-      // 'not-found' means the connection itself works
-      const code = (error as { code?: string })?.code ?? '';
-      if (code.includes('not-found')) {
-        console.info('Firestore connection OK (empty health-check doc)');
-      } else {
-        console.warn('Firestore connection check failed:', code);
-      }
-    }
-  })();
+  // eslint-disable-next-line no-console
+  console.info('SLASA data layer: Turso API mode (no Firebase SDK in the bundle)');
 }
-
-export default app;

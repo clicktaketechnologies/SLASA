@@ -1,17 +1,25 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, signOut, User } from 'firebase/auth';
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db } from '../firebase';
+import { api, SessionUser } from '../lib/api';
+import { auth } from '../firebase';
 import { Role } from '../types';
 
+/**
+ * Session-based auth (Turso-backed).
+ *
+ * The signed-in user is provided by the API server (httpOnly
+ * session cookie) instead of Firebase Auth. The `auth` singleton
+ * (src/firebase.ts) mirrors the session so portals can keep
+ * reading auth.currentUser just like before.
+ */
 interface AuthState {
-  user: User | null;
+  user: SessionUser | null;
   role: Role | null;
   loading: boolean;
   isAdmin: boolean; // super_admin | admin
   isStaff: boolean; // ...+ staff
   isSuperAdmin: boolean;
   logout: () => Promise<void>;
+  applyUser: (user: SessionUser | null) => void;
 }
 
 const AuthContext = createContext<AuthState>({
@@ -22,55 +30,47 @@ const AuthContext = createContext<AuthState>({
   isStaff: false,
   isSuperAdmin: false,
   logout: async () => undefined,
+  applyUser: () => undefined,
 });
 
 export const OWNER_EMAIL = 'clicktaketechnologies@gmail.com';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<SessionUser | null>(null);
   const [role, setRole] = useState<Role | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (u) => {
+    // Track the auth singleton (Login sets it after a successful
+    // sign-in, logout clears it).
+    const unsub = auth.onAuthStateChanged((u) => {
       setUser(u);
-      if (!u) {
-        setRole(null);
-        setLoading(false);
-        return;
-      }
-      try {
-        const ref = doc(db, 'users', u.uid);
-        const snap = await getDoc(ref);
-        if (snap.exists()) {
-          setRole((snap.data().role as Role) ?? null);
-          // Record real last-login for the Users admin screen.
-          setDoc(ref, { lastLogin: serverTimestamp() }, { merge: true }).catch(() => undefined);
-        } else if (u.email === OWNER_EMAIL && u.emailVerified !== false) {
-          // Owner bootstrap (README "Method B"): first sign-in of the
-          // owner Google account provisions its super_admin profile.
-          await setDoc(ref, {
-            uid: u.uid,
-            email: u.email,
-            displayName: u.displayName || 'Super Admin',
-            role: 'super_admin',
-            createdAt: serverTimestamp(),
-          });
-          setRole('super_admin');
-        } else {
-          setRole(null);
-        }
-      } catch {
-        setRole(null);
-      } finally {
-        setLoading(false);
-      }
+      setRole((u?.role as Role) ?? null);
     });
-    return unsub;
+
+    // Bootstrap: restore the session from the httpOnly cookie.
+    api
+      .get<{ user: SessionUser }>('/api/auth/me')
+      .then((r) => auth._setUser(r.user))
+      .catch(() => auth._setUser(null))
+      .finally(() => setLoading(false));
+
+    return () => {
+      unsub();
+    };
   }, []);
 
+  const applyUser = (u: SessionUser | null) => {
+    auth._setUser(u);
+  };
+
   const logout = async () => {
-    await signOut(auth);
+    try {
+      await api.post('/api/auth/logout');
+    } catch {
+      /* clearing locally anyway */
+    }
+    auth._setUser(null);
     setRole(null);
   };
 
@@ -79,7 +79,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <AuthContext.Provider
-      value={{ user, role, loading, isAdmin, isStaff, isSuperAdmin: role === 'super_admin', logout }}
+      value={{ user, role, loading, isAdmin, isStaff, isSuperAdmin: role === 'super_admin', logout, applyUser }}
     >
       {children}
     </AuthContext.Provider>

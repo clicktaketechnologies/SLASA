@@ -1,25 +1,21 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  signInWithPopup,
-  GoogleAuthProvider,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-} from 'firebase/auth';
-import { auth, db } from '../firebase';
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { api, ApiError } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
+import { SessionUser } from '../lib/api';
 import { ShieldCheck, Mail, Lock, ArrowRight, Loader2, User, Sparkles, GraduationCap } from 'lucide-react';
 import { motion } from 'motion/react';
 
 /**
- * SECURITY CHANGES vs v1:
- *  - Removed the public "Quick Verify" demo-account seeder, which
- *    provisioned admin@example.com / password123 as super_admin on
- *    the LIVE database. Anyone could click it.
- *  - Removed the "Owner Auto-Admin" one-click button.
- *  - Self sign-up is limited to student/parent. Staff, teacher and
- *    admin accounts are provisioned by an existing super_admin
- *    (Users & Roles) or by the owner Google sign-in bootstrap.
+ * Login / Sign-up portal — backed by the Turso API.
+ *
+ * SECURITY NOTES (carried over from v2):
+ *  - No public demo-account seeder, no quick-verify backdoor.
+ *  - Self sign-up is limited to student/parent. Staff, teacher,
+ *    admin and super-admin logins are provisioned in the
+ *    database by a super admin (Users & Roles screen).
+ *  - Every sign-in attempt (success or failure) is recorded in
+ *    the login_events table by the API server.
  */
 const Login = () => {
   const [activeTab, setActiveTab] = useState<'signin' | 'signup'>('signin');
@@ -30,81 +26,57 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { applyUser } = useAuth();
 
-  const friendlyError = (err: { code?: string; message?: string }): string => {
-    switch (err.code) {
-      case 'auth/email-already-in-use':
+  const friendlyError = (err: unknown): string => {
+    const e = err as ApiError;
+    switch (e?.code) {
+      case 'email-already-in-use':
         return 'This email address is already registered. Try logging in instead.';
-      case 'auth/weak-password':
+      case 'weak-password':
         return 'Password should be at least 6 characters.';
-      case 'auth/user-not-found':
-      case 'auth/wrong-password':
-      case 'auth/invalid-credential':
+      case 'invalid-credential':
         return 'Invalid email or password.';
-      case 'auth/invalid-email':
+      case 'user-disabled':
+        return 'This account has been disabled. Please contact the academy office.';
+      case 'invalid-email':
         return 'Please enter a valid email address.';
-      case 'auth/too-many-requests':
+      case 'too-many-requests':
         return 'Too many attempts. Please wait a moment and try again.';
-      case 'auth/popup-closed-by-user':
-        return 'Google sign-in was cancelled.';
       default:
-        return err.message ?? 'Something went wrong. Please try again.';
+        return e?.message ?? 'Something went wrong. Please try again.';
     }
   };
 
-  const ensureProfile = async (user: { uid: string; email: string | null; displayName: string | null }, fallbackRole: 'student' | 'parent' | 'super_admin') => {
-    const ref = doc(db, 'users', user.uid);
-    const snap = await getDoc(ref);
-    if (!snap.exists()) {
-      await setDoc(ref, {
-        uid: user.uid,
-        email: user.email ?? '',
-        displayName: user.displayName || (user.email ?? 'Member').split('@')[0],
-        role: fallbackRole,
-        createdAt: serverTimestamp(),
-      });
-    }
-    return snap.exists() ? (snap.data().role as string) : fallbackRole;
-  };
-
-  const handleGoogleLogin = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-      // The verified owner account bootstraps itself as super_admin
-      // (mirrored in Firestore rules); everyone else joins as student.
-      const isOwner = user.email === 'clicktaketechnologies@gmail.com' && user.emailVerified;
-      await ensureProfile(user, isOwner ? 'super_admin' : 'student');
-      navigate('/admin');
-    } catch (err) {
-      setError(friendlyError(err as { code?: string; message?: string }));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleEmailAuth = async (e: React.FormEvent) => {
+  const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
     try {
+      let user: SessionUser;
       if (activeTab === 'signin') {
-        await signInWithEmailAndPassword(auth, email.trim(), password);
-        navigate('/admin');
+        const r = await api.post<{ user: SessionUser }>('/api/auth/login', {
+          email: email.trim(),
+          password,
+        });
+        user = r.user;
       } else {
         if (password.length < 6) {
           setError('Password should be at least 6 characters.');
           return;
         }
-        const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
-        await ensureProfile(result.user, role);
-        navigate('/admin');
+        const r = await api.post<{ user: SessionUser }>('/api/auth/signup', {
+          email: email.trim(),
+          password,
+          displayName: displayName.trim(),
+          role,
+        });
+        user = r.user;
       }
+      applyUser(user);
+      navigate('/admin');
     } catch (err) {
-      setError(friendlyError(err as { code?: string; message?: string }));
+      setError(friendlyError(err));
     } finally {
       setLoading(false);
     }
@@ -215,7 +187,7 @@ const Login = () => {
             </div>
           )}
 
-          <form onSubmit={handleEmailAuth} className="space-y-5">
+          <form onSubmit={handleAuth} className="space-y-5">
             {activeTab === 'signup' && (
               <div className="space-y-1.5">
                 <label htmlFor="login-name" className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-4">Full Name</label>
@@ -312,24 +284,6 @@ const Login = () => {
               )}
             </button>
           </form>
-
-          <div className="relative my-8">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-neutral-100"></div>
-            </div>
-            <div className="relative flex justify-center text-xs uppercase tracking-widest font-black text-neutral-400">
-              <span className="bg-white px-4">Or sign in with</span>
-            </div>
-          </div>
-
-          <button
-            onClick={handleGoogleLogin}
-            disabled={loading}
-            className="w-full bg-white border border-neutral-200 rounded-2xl py-3.5 flex items-center justify-center space-x-3 hover:bg-neutral-50 transition-all shadow-sm"
-          >
-            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-5 h-5" alt="" />
-            <span className="font-bold text-sm text-neutral-700">Google Account</span>
-          </button>
 
           <p className="mt-8 text-center text-xs text-neutral-400 leading-relaxed">
             Trouble signing in? Contact the academy office on 0115 916 8231 or email

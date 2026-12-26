@@ -8,6 +8,11 @@ export default defineConfig(() => {
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
+        // Runtime swap: every 'firebase/firestore' import in src/ is
+        // served by the Turso-backed REST shim instead of the Firebase
+        // SDK (see src/lib/firestoreShim.ts). TypeScript still
+        // type-checks against the real firebase types (devDependency).
+        'firebase/firestore': path.resolve(__dirname, 'src/lib/firestoreShim.ts'),
         '@': path.resolve(__dirname, '.'),
       },
     },
@@ -15,6 +20,14 @@ export default defineConfig(() => {
       host: '0.0.0.0',
       port: 3000,
       hmr: process.env.DISABLE_HMR !== 'true',
+      proxy: {
+        // All API traffic (auth + data) goes to the Turso-backed
+        // Express server — same-origin from the browser's view.
+        '/api': {
+          target: process.env.API_PROXY_TARGET || 'http://127.0.0.1:4001',
+          changeOrigin: true,
+        },
+      },
     },
     build: {
       // Split heavy vendors so public visitors don't download the
@@ -23,7 +36,6 @@ export default defineConfig(() => {
         output: {
           manualChunks: {
             react: ['react', 'react-dom', 'react-router-dom'],
-            firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
           },
         },
       },

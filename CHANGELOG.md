@@ -1,5 +1,33 @@
 # Changelog
 
+## v3.0.0 — Turso Migration: Database Logins & Full Data Layer (2026-12-27)
+
+Firebase Authentication and Firestore are fully replaced by a Turso (libSQL) database + a small Node/Express API. This fixes the `auth/configuration-not-found` login error permanently (no Firebase project configuration is needed for sign-in at all) and moves every login and all site/panel data into your own database.
+
+### 🗄️ Database & API (new)
+- **Turso database** `libsql://slasa-slasa.aws-eu-west-1.turso.io` now stores: panel logins (`users`), server-side sessions (`sessions`), the sign-in audit trail (`login_events`) and all site/panel content (`records`).
+- **Express API** (`functions/api.mjs`) — login / sign-up / logout / me / change-password, users management for super admins, a login-activity feed, and a generic document API (`/api/data/**`) that backs every screen.
+- **Runs as** a Firebase Cloud Function (`europe-west2`, `/api/**` rewrite in `firebase.json`) for production, or standalone via `server.mjs` for development / any Node host. `npm run dev` starts both the API and Vite with a same-origin proxy.
+- **First boot auto-seeds** the database (only if empty): panel logins for every role, courses, leads, assessments, students, staff, schedule, payments, testimonials, FAQs, settings, news, feedback and the version-control registry.
+
+### 🔐 Logins
+- Email + password (scrypt hashes) with httpOnly cookie sessions — **no Firebase Auth, no Google popup**. Sessions can be revoked instantly by disabling a login or resetting a password.
+- Seeded panel logins: `clicktaketechnologies@gmail.com` (super admin) plus `admin@` / `staff@` / `teacher@` / `student@` / `parent@slasa.co.uk` — see README for the initial passwords and change them after first sign-in.
+- **Users & Roles rebuilt**: super admins create staff/teacher/admin logins directly, change roles, enable/disable, reset passwords — plus a live **Panel Login Activity** table showing every sign-in attempt (success and failure, with reason and IP) from the `login_events` table.
+- Login rate limiting (12 attempts / 5 min per email+IP); wrong-password attempts are recorded too.
+
+### 🧩 Client data layer (no call-site changes)
+- New `src/lib/firestoreShim.ts` is aliased to `firebase/firestore` in `vite.config.ts`: `collection/doc/query/where/orderBy/limit/getDoc(s)/setDoc/updateDoc/addDoc/deleteDoc/onSnapshot/writeBatch/runTransaction/serverTimestamp/Timestamp/arrayUnion/increment/deleteField` all work exactly as before — but hit the Turso API. All 36 data call sites compile and run unchanged (`tsc` clean, still type-checked against the real Firestore types).
+- `onSnapshot` subscriptions poll every 4s; dates round-trip as Firestore-compatible `Timestamp`s; `increment` / `arrayUnion` / `deleteField` transforms are applied server-side.
+- Old Firestore security rules are re-implemented server-side in the API (public read whitelist, validated public form writes, staff/admin/teacher role gates, student/parent doc-level filters — parents can now see their own children's records — and an append-only audit log with the actor stamped from the session, not the client).
+
+### 🧹 Cleanup
+- Removed from the runtime and the repo: Firebase JS SDK (bundle no longer ships it), `firebase-applet-config.json`, `firestore.rules` / indexes (superseded by API-side RBAC), emulator scripts and seed artifacts.
+- Deploy pipeline now ships `hosting` + `functions` (Blaze plan required); the GitHub workflow writes `functions/.env` from the `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` / `SESSION_SECRET` repo secrets.
+- README rewritten for the v3 architecture.
+
+---
+
 ## v2.2.0 — Website Content, Branding & Pricing Update (2026-12-25)
 
 Content release driven by the owner's annotated notes: repositioning, honest claims, correct contact details and the real lesson pricing.

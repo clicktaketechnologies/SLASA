@@ -1,25 +1,24 @@
 {
   "name": "slasa-academy",
   "private": true,
-  "version": "2.2.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --port=3000 --host=0.0.0.0",
-    "dev:emulators": "VITE_USE_EMULATORS=true vite --port=3000 --host=0.0.0.0",
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "node server.mjs",
+    "dev:web": "vite --port=3000 --host=0.0.0.0",
     "prebuild": "node scripts/sync-version.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "emulators": "firebase emulators:start --only auth,firestore",
-    "seed:emulators": "firebase emulators:start --only auth,firestore --config firebase.seed.json",
-    "seed:demo": "node scripts/seed-demo.mjs",
-    "deploy": "npm run build && firebase deploy --only hosting,firestore:rules,firestore:indexes"
+    "deploy": "npm run build && firebase deploy --only hosting,functions"
   },
   "dependencies": {
+    "@libsql/client": "^0.14.0",
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
-    "firebase": "^12.10.0",
+    "express": "^4.21.2",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
     "react": "^19.0.0",
@@ -35,6 +34,7 @@
     "autoprefixer": "^10.4.21",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",
-    "typescript": "~5.8.2"
+    "typescript": "~5.8.2",
+    "firebase": "^12.10.0"
   }
 }

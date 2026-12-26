@@ -2,7 +2,7 @@
 
 Slasa Academy is a premium education and tuition centre based in Nottingham, providing learning support for pupils across Key Stage 1 (KS1), Key Stage 2 (KS2), Key Stage 3 (KS3), GCSE, and specialized courses such as 11+ exam preparation and Urdu language studies.
 
-This repository houses the full-stack web application of Slasa Academy, built using React, TypeScript, Tailwind CSS, and integrated with Google Firebase (Authentication & Firestore) to support real-time data flow, lead registration, a free-assessment funnel, and role-based portals.
+This repository houses the full-stack web application of Slasa Academy, built using React, TypeScript and Tailwind CSS — with **all logins and data stored in a Turso (libSQL/SQLite) database** and served by a small Node API. **v3 removed Firebase Auth + Firestore entirely**: the sign-in, every panel user, the audit trail and all site content now live in your Turso database, and Firebase is used only to host the static site and the `/api` Cloud Function.
 
 ---
 
@@ -10,141 +10,143 @@ This repository houses the full-stack web application of Slasa Academy, built us
 
 ### 🌟 Public Website
 *   **Free Assessment Funnel**: `/book-assessment` — a Kip McGrath-style booking page (child details, subjects, centre/online preference, preferred time) writing straight into the `assessments` collection with honeypot + validation.
-*   **Interactive Course Explorer**: `/courses` now has a key-stage filter and reads live records from the Courses CMS, with the built-in seven programmes as fallback.
+*   **Interactive Course Explorer**: `/courses` with key-stage filter, reading live records from the Courses CMS, with the built-in programmes as fallback.
 *   **CMS-Driven Content**: dynamic pages (`/p/<slug>`), testimonials and FAQs are editable from the admin panel and render live on the public site.
-*   **Wired Forms**: contact form → `leads`; newsletter → `newsletter_subscribers`; both with validation, honeypot and GDPR consent.
-*   **SEO Foundation**: per-route titles/descriptions, Open Graph, JSON-LD (EducationalOrganization), sitemap.xml, robots.txt, favicon, canonical URLs, lazy-loaded routes and vendor chunking (initial JS cut from ~1.17 MB to ~0.41 MB + shared vendors).
-*   **Interactive Tuition Calculator**, **Tutors & Staff Gallery** (Firestore-backed), **Student Gallery**, **GCSE Retakes Portal**, **WhatsApp integration** (number now comes from Site Settings), **Venue Finder** and **News**.
-*   **Version Control & Release Management** (v2.1): every deployment is logged in an append-only `system_releases` registry with its changelog and a pre-release data snapshot; schema changes ship as atomic, idempotent, expand-and-contract migrations; visitors get a "What's New" dialog when a new version lands. See `CHANGELOG.md` v2.1.0 and `scripts/sync-version.mjs`.
+*   **Wired Forms**: contact + registration → `leads`; newsletter → `newsletter_subscribers`; parent feedback → `feedbacks` — all validated server-side.
+*   **SEO Foundation**: per-route titles/descriptions, Open Graph, JSON-LD (EducationalOrganization), sitemap.xml, robots.txt, favicon, canonical URLs, lazy-loaded routes and vendor chunking.
+*   **Interactive Tuition Calculator**, **Tutors & Staff Gallery** (DB-backed), **Student Gallery**, **GCSE Retakes Portal**, **WhatsApp integration**, **Venue Finder** and **News**.
+*   **Version Control & Release Management**: every deployment is logged in an append-only `system_releases` registry with its changelog and a pre-release data snapshot; schema changes ship as atomic, expand-and-contract migrations; visitors get a "What's New" dialog when a new version lands.
 
 ### 🔐 Role-Based Portals (RBAC)
 *   **Admin Panel** (`/admin`, sign-in required):
-    *   **Dashboard**: live students / leads / pending assessments / monthly revenue / outstanding fees + real audit-log activity feed.
-    *   **Leads**: full pipeline `new → contacted → booked → enrolled → lost / archived`, search, staff assignment, internal notes, CSV export.
-    *   **Assessments**: free-assessment bookings, scheduling, status flow, one-click convert-to-student, CSV export.
-    *   **Students**: CRUD profiles, parent contacts, subjects, status, notes, CSV export.
-    *   **Tutors & Staff**: staff directory CRUD (powers the public `/staff` page) with subjects, availability, DBS flag, visibility.
-    *   **Schedule**: session booking with weekly recurrence, online meeting links, attendance marking (present/absent/late/excused), teacher scope.
-    *   **Payments**: fee records with paid/pending/overdue (auto-overdue), revenue tiles, mark-paid, CSV export.
-    *   **Courses CMS**, **Content CMS** (pages / testimonials / FAQs), **Feedback moderation**, **Users & Roles**, **Settings** (site details, announcement, socials, SEO, notification templates, audit log).
-    *   **Versions & Releases** (v2.1): release registry & changelog timeline, publish new versions with pre-release snapshots, compare/diff between versions, read-only time-travel preview of any previous release, JSON snapshot downloads, guarded safe rollback and the atomic schema migration engine. Publishing/rollback are super-admin-only.
+    *   **Dashboard**: live students / leads / pending assessments / monthly revenue / outstanding fees.
+    *   **Leads**: full pipeline `new → contacted → booked → enrolled → lost / archived`, search, assignment, internal notes, CSV export.
+    *   **Assessments**: bookings, scheduling, status flow, one-click convert-to-student, CSV export.
+    *   **Students / Tutors & Staff / Schedule / Payments / Courses CMS / Content CMS / Feedback moderation / Settings / Versions & Releases**.
+    *   **Users & Roles**: every panel login is a row in the database — create staff/teacher/admin logins directly, change roles, disable or delete them, reset passwords, and see the live **Panel Login Activity** feed (every sign-in attempt, success or failure).
 *   **Teacher Portal**: lessons, own sessions, students.
 *   **Student Portal** and **Parent Portal**: lessons, submissions, feedback.
 
 ---
 
-## 🗝️ Admin Portal Access
+## 🗝️ Panel Logins (stored in the database)
 
-Navigate to **`/login`** on the deployed site.
+All accounts below are seeded into the Turso `users` table on first boot and are real database logins (email + scrypt password hash).
 
-*   **Owner (super_admin)**: sign in with the Google account `clicktaketechnologies@gmail.com` — it bootstraps itself as `super_admin` on first sign-in (mirrored in Firestore rules).
-*   **Everyone else**: public sign-up creates `student`/`parent` accounts only. Staff, teacher and admin roles are granted by a super_admin in **Users & Roles**.
-*   ⚠️ **The public demo-account seeder from v1 has been removed.** Anyone could previously click a button and provision `admin@example.com / password123` as a live super_admin — see the security notes below.
+| Role | Email | Initial password |
+|---|---|---|
+| super_admin (owner) | `clicktaketechnologies@gmail.com` | `SlasaAdmin#2026` |
+| admin | `admin@slasa.co.uk` | `SlasaPanel#2026` |
+| staff | `staff@slasa.co.uk` | `SlasaPanel#2026` |
+| teacher | `teacher@slasa.co.uk` | `SlasaPanel#2026` |
+| student | `student@slasa.co.uk` | `SlasaPanel#2026` |
+| parent | `parent@slasa.co.uk` | `SlasaPanel#2026` |
 
-### Local demo (safe — Firebase Emulator Suite)
-```bash
-npm run emulators      # auth :9099, firestore :8080
-npm run seed:demo      # seeds demo users, leads, students, payments…
-npm run dev:emulators  # app on :3000 connected to the emulators
+⚠️ **Change the owner password after your first sign-in** (any signed-in user can change their own via the API; a super admin can reset anyone's from **Users & Roles → key icon**). Passwords are stored as scrypt hashes — never in plain text.
+
+Public sign-up (`/login` → Sign Up) still creates `student`/`parent` accounts only. Staff, teacher and admin logins are provisioned by a super admin in **Users & Roles → New panel login**.
+
+---
+
+## 🗄️ Architecture (v3 — Turso)
+
 ```
-Demo logins (emulator only): `admin@example.com`, `staff@example.com`, `teacher@example.com`, `student@example.com`, `parent@example.com` — password `password123`.
-
----
-
-## 🔒 Security Notes (v2 hardening — please review before deploying rules)
-
-1.  **Self-service privilege escalation closed**: v1 Firestore rules let any authenticated user create their own profile with `role: "super_admin"`. Now public sign-up may only create `student`/`parent`.
-2.  **Demo super-admin seeder removed** from the login page (it wrote to the live database).
-3.  **Public writes are schema-validated** in `firestore.rules`: `leads`, `assessments`, `feedbacks` and `newsletter_subscribers` enforce required keys, allowed keys, e-mail format, field sizes and server-side `createdAt`.
-4.  **super_admin tier is protected**: only super_admins (or the owner bootstrap e-mail) can grant or modify the role.
-5.  **`news` is now publicly readable** (the v1 catch-all denied it, which forced the mock-articles fallback on the News page).
-6.  **Console PII leak fixed**: `handleFirestoreError` no longer dumps e-mails/provider data to the console.
-7.  Dead server-side dependencies (`express`, `dotenv`, `@google/genai`) and the `GEMINI_API_KEY` build define were removed.
-
-Deploying rules is an explicit action you take: `firebase deploy --only firestore:rules,firestore:indexes`. New collections (`assessments`, `students`, `sessions`, `payments`, `audit_log`, `settings`, `testimonials`, `faqs`, `notification_templates`, `newsletter_subscribers`) are covered by the new rules and `firestore.indexes.json`.
-
----
-
-## 🛠️ Technology Stack
-
-*   **Frontend**: React 19, Vite 6, TypeScript, react-router-dom 7 (lazy routes), Framer Motion (motion).
-*   **Styling**: Tailwind CSS 4 with the SLASA theme (UK royal blue / red / gold).
-*   **Icons**: Lucide React.
-*   **Backend**: Firebase Authentication + Firestore with hardened security rules, composite indexes and the Emulator Suite for local development.
-
----
-
-## 📦 Directory Structure
-
-```bash
-├── .github/workflows/          # CI/CD: build + deploy to Firebase on push to main
-├── .firebaserc                # Default Firebase project (slasa-uk)
-├── firebase.json               # Hosting + Firestore + emulators config
-├── firestore.rules             # Hardened security rules (v2)
-├── firestore.indexes.json      # Composite indexes
-├── firebase-applet-config.json# Firebase web app credentials
-├── public/                     # robots.txt, sitemap.xml, favicon, og-cover, version.json
-├── scripts/seed-demo.mjs       # Emulator demo data seeder
-└── src/
-    ├── admin/                  # Admin panel (RBAC pages + shared UI)
-    ├── components/             # Navbar, Footer, TuitionCalculator…
-    ├── context/AuthContext.tsx # Auth + role state
-    ├── hooks/                  # useSiteSettings, usePageMeta
-    ├── lib/                    # format/CSV helpers, audit logging
-    ├── pages/                  # Public pages incl. BookAssessment, DynamicPage
-    ├── versioning/             # MigrationManager, snapshots, preview mode, client sync
-    ├── firebase.ts             # Firebase init (emulator-aware)
-    ├── types.ts                # Domain types
-    └── App.tsx                 # Router, lazy loading, SEO map, guards
+Browser (React SPA, static)
+   │  same-origin /api/**  (Firebase Hosting rewrites to the function)
+   ▼
+Node/Express API  ── functions/api.mjs (also runs standalone via server.mjs)
+   │
+   ▼
+Turso DB  libsql://slasa-slasa.aws-eu-west-1.turso.io
+   ├── users            panel logins (email, scrypt hash, role, status)
+   ├── sessions        httpOnly-cookie sessions (revoke instantly)
+   ├── login_events    every sign-in attempt (success + failure, IP, agent)
+   └── records         all site/panel data as documents (courses, leads, …)
 ```
+
+*   The client's Firestore calls are served by a drop-in compatibility layer (`src/lib/firestoreShim.ts`, aliased from `firebase/firestore` in `vite.config.ts`) that talks to the API — all 36 data call sites work unchanged.
+*   The API re-implements the old Firestore security rules server-side (`canRead` / `canWrite` in `functions/api.mjs`): public reads for pages/courses/news/etc., validated public form writes, staff/admin/teacher role gates, student/parent doc-level filters, append-only audit log.
+*   `onSnapshot` subscriptions are served by a 4-second poll — no Firebase SDK ships in the bundle anymore.
 
 ---
 
 ## ⚙️ Setup and Installation
 
 ```bash
-npm install
-npm run dev            # local dev server on :3000
-npm run build          # production build to dist/
-npm run lint           # TypeScript check
-npm run deploy         # build + firebase deploy (hosting, rules, indexes)
+npm install                 # root deps (incl. express + @libsql/client for the API)
+cd functions && npm install  # Cloud Function deps
+cp .env.example .env        # fill in TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, SESSION_SECRET
 ```
 
-Firebase credentials live in `firebase-applet-config.json`. To point the app at your own project, replace that file's contents (see v1 README instructions).
+Get the Turso values from https://console.turso.app → your database (the URL is shown on the DB page; the token via *Show token*). `SESSION_SECRET` can be any long random string (`openssl rand -hex 32`).
+
+```bash
+npm run dev      # API on :4001 + Vite on :3000 (with /api proxy) — one command
+npm run lint     # TypeScript check
+npm run build    # production build to dist/
+```
+
+On first boot the API creates the tables and, if the database is empty, seeds the panel logins above plus demo content (courses, leads, students, schedule, payments, news, FAQs, testimonials, settings, version registry). It never overwrites existing data.
 
 ---
 
 ## 🌍 Production Deployment
 
-**You do NOT need Render, Vercel, Heroku or any server.** The entire backend is Firebase (Authentication + Firestore with security rules) and the frontend is a static SPA — Firebase Hosting serves it with free SSL + CDN on `*.web.app`. There is no Node/Express server to host anywhere.
+The frontend is a static SPA on Firebase Hosting (`slasa-uk` → https://slasa-uk.web.app); the API ships as one small Cloud Function (`europe-west2`) that `/api/**` rewrites to, so cookies stay same-origin. Cloud Functions require the **Blaze** (pay-as-you-go) plan — the free tier includes a generous monthly allowance, so this setup typically costs nothing.
 
-Two ways to ship (both build, type-check and deploy `hosting` + `firestore.rules` + `firestore.indexes`):
-
-### Option A — CLI (one command)
+### Option A — CLI
 ```bash
-firebase login        # once, with the Google account that owns slasa-uk
-npm run deploy        # vite build + firebase deploy
+firebase login               # once, with the account that owns slasa-uk
+cp functions/.env.example functions/.env   # fill in Turso + session values
+npm run deploy               # vite build + firebase deploy (hosting + functions)
 ```
-Deploys go to the **`slasa-uk`** Hosting site (`firebase.json → hosting.site`), i.e. https://slasa-uk.web.app — plus the hardened `firestore.rules` and composite indexes for the named database.
 
 ### Option B — GitHub Actions, push-to-deploy (recommended)
-1. **GitHub** (this repo): `git push origin main` after committing changes.
-2. **One-time secret**: Firebase console → Project settings → Service accounts → *Generate new private key* (project `slasa-uk`). Then GitHub repo → Settings → Secrets and variables → Actions → New repository secret: name `FIREBASE_SERVICE_ACCOUNT`, value = the whole JSON.
-3. Every push to `main` now deploys automatically via `.github/workflows/firebase-deploy.yml` (deploy is skipped gracefully until the secret is set).
+1.  **One-time secret**: Firebase console → Project settings → Service accounts → *Generate new private key* (project `slasa-uk`). GitHub repo → Settings → Secrets → Actions → `FIREBASE_SERVICE_ACCOUNT` = the whole JSON.
+2.  **API secrets** (same values as `functions/.env`): add `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and `SESSION_SECRET` as repository secrets. The workflow writes them to `functions/.env` before deploying the function.
+3.  Push to `main` — the workflow builds, type-checks and deploys hosting + the API function (deploys are skipped gracefully while `FIREBASE_SERVICE_ACCOUNT` is unset; the function is skipped while the Turso secrets are unset).
 
-**Custom domain**: Firebase console → Hosting → Add custom domain (e.g. `slasa.co.uk`) — DNS CNAME to the `.web.app` host and Firebase provisions SSL automatically.
+**Custom domain**: Firebase console → Hosting → Add custom domain (e.g. `slasa.co.uk`).
+
+> Rotating the Turso token? Update `functions/.env`, the repo secrets, and `turso db tokens invalidate <id>` from the Turso CLI.
 
 ---
 
-## 🧪 Local Demo with the Emulator
+## 📦 Directory Structure
 
 ```bash
-npm run emulators       # terminal 1: firebase emulators:start
-npm run seed:demo       # terminal 2: seeds rich demo data
-npm run dev:emulators   # terminal 3: Vite dev server wired to emulators
+├── .github/workflows/          # CI/CD: build + deploy (hosting + API function) on push
+├── .firebaserc                 # Firebase project (slasa-uk)
+├── firebase.json               # Hosting + /api function rewrite + functions config
+├── server.mjs                  # Standalone API server (dev / any Node host)
+├── functions/
+│   ├── index.mjs               # Cloud Function entry (europe-west2)
+│   ├── api.mjs                 # Express app: auth + RBAC + generic data API
+│   └── seed.mjs                # Turso schema + first-boot seed
+├── scripts/dev.mjs             # npm run dev — API + Vite together
+├── public/                     # robots.txt, sitemap.xml, favicon, og-cover, version.json
+└── src/
+    ├── admin/                  # Admin panel (RBAC pages + shared UI)
+    ├── components/             # Navbar, Footer, TuitionCalculator…
+    ├── context/AuthContext.tsx # Session auth + role state
+    ├── lib/firestoreShim.ts    # Firestore-compat client over /api/data (the swap)
+    ├── lib/api.ts              # Auth fetch client
+    ├── versioning/             # MigrationManager, snapshots, preview, client sync
+    ├── firebase.ts             # db token + auth singleton (portal compat)
+    └── App.tsx                 # Router, lazy loading, SEO map, guards
 ```
 
-The seeding script never touches production — it only runs with the emulator host env vars.
+---
+
+## 🔒 Security Notes
+
+1.  **No client-side secrets.** The Turso token and session secret only exist in `.env` files on the server / Cloud Function; the browser bundle carries no credentials.
+2.  **Passwords**: scrypt with per-user salt, constant-time comparison. Changing or resetting a password revokes all other sessions immediately.
+3.  **Sessions**: opaque 128-bit tokens in `httpOnly` cookies (7-day sliding expiry), stored server-side — disabling a login kills it everywhere at once.
+4.  **RBAC enforced server-side** in `functions/api.mjs` (public reads whitelisted; public form writes schema-validated with server-side `createdAt`; staff/admin/teacher gates; student/parent doc-level filters; append-only audit log with server-stamped actor).
+5.  **Public sign-up can only create `student`/`parent`** — role escalation happens solely via a super admin, and the last super admin cannot be demoted or deleted.
+6.  **Login rate limiting** on the API (12 attempts / 5 min per email+IP) plus a full `login_events` audit trail.
+7.  Audit entries are attributed server-side from the session — the client cannot forge the actor.
 
 ---
 
