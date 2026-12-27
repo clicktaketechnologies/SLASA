@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Phone, Mail, ChevronDown, UserCircle, Star } from 'lucide-react';
+import { Menu, X, Phone, Mail, ChevronDown, UserCircle, Star, GraduationCap } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import SlasaLogo from './SlasaLogo';
 import { useSiteSettings } from '../hooks/useSiteSettings';
@@ -82,6 +82,15 @@ const Navbar = () => {
             <Link to="/login" className="flex items-center hover:text-secondary transition-colors font-bold">
               <UserCircle size={14} className="mr-1.5" /> Portal Login
             </Link>
+            <span className="text-secondary" aria-hidden>|</span>
+            <a
+              href="https://ams.clicktaketech.com/slasa"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center hover:text-secondary transition-colors font-bold"
+            >
+              <GraduationCap size={14} className="mr-1.5" /> Academy Login
+            </a>
           </div>
         </div>
       </div>

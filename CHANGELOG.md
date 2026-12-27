@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.3.0 — Academy Login in the Header (2026-12-27)
+
+The header's top bar now has a second login link right after **Portal Login**: **Academy Login**, which opens the SLASA Academy Management System (AMS) portal at `https://ams.clicktaketech.com/slasa` in a new tab.
+
+- **New "Academy Login" link** — same style as Portal Login (graduation-cap icon, gold hover), placed directly after it in the top bar.
+- **External portal**: the link opens `ams.clicktaketech.com/slasa` in a new tab (`rel="noopener noreferrer"`), so visitors keep the main website open while signing in to the AMS.
+- **Portal Login unchanged** — the existing `/login` portal (admin / staff / teacher / student / parent panels) works exactly as before.
+
 ## v3.2.1 — Backend Stability Patch (2026-12-27)
 
 The API server can no longer crash-loop on startup when the database is unreachable — the Render deploy now always comes up green.

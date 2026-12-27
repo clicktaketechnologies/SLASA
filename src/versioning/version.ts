@@ -16,24 +16,21 @@
 // ============================================================
 
 /** Semantic application version of the deployed frontend build. */
-export const APP_VERSION = 'v3.2.1';
+export const APP_VERSION = 'v3.3.0';
 
 /** Target database schema version. Bump when a data migration is added. */
 export const SCHEMA_VERSION = 3;
 
 /** Build/deployment tag (git tag or CI build id) recorded on publish. */
-export const GIT_BUILD_TAG = 'v3.2.1+build.2026-12-27';
+export const GIT_BUILD_TAG = 'v3.3.0+build.2026-12-27';
 
 /** Fallback notes shown in "What's New" when the registry is unreachable. */
 export const CURRENT_RELEASE_NOTES = {
-  title: 'Backend Stability Patch',
+  title: 'Academy Login in the Header',
   new_features: [
-    'Our Teachers & Staff page shows the real academy team — Zahid Qureshi, Atiq ur Rahman and Mahrukh Touqeer — with their real photos',
+    'New "Academy Login" link in the website header — jump straight to the SLASA Academy Management System (AMS) portal at ams.clicktaketech.com/slasa',
   ],
-  bug_fixes: [
-    'API server no longer crash-loops when the database is unreachable — it starts, reports its health and retries in the background',
-    'Data endpoints answer a clear "starting up" message while the database connects, instead of dropping requests',
-  ],
+  bug_fixes: [],
 };
 
 // ---------------- types: release registry ----------------
