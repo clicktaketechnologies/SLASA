@@ -11,7 +11,7 @@ const About = () => {
   ];
 
   const galleryItems = [
-    { url: '/images/gallery/dbs-teaching-staff.jpg', title: 'Professional, DBS checked teaching staff', category: 'Our Teachers' },
+    { url: '/images/gallery/smartboard-lesson.jpg', title: 'Interactive Smartboard Lessons', category: 'Our Classrooms' },
     { url: '/images/gallery/individual-attention.jpg', title: 'Interactive learning with individual attention', category: 'Our Classrooms' },
     { url: '/images/gallery/gcse-maths-lesson.jpg', title: 'GCSE Maths in Action', category: 'Lessons' },
     { url: '/images/venue/slasa-centre.jpg', title: 'Our Tuition Centre', category: 'Our Centre' },
@@ -154,18 +154,18 @@ const About = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
             {/* Main Feature Image */}
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
-              className="md:col-span-8 relative group overflow-hidden rounded-[3.5rem] shadow-2xl aspect-[16/10]"
+              className="md:col-span-8 relative group overflow-hidden rounded-[3.5rem] shadow-2xl"
             >
               <img 
                 src={galleryItems[0].url} 
                 alt={galleryItems[0].title} 
-                className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" 
+                className="w-full h-auto object-cover transition-transform duration-1000 group-hover:scale-105" 
                 referrerPolicy="no-referrer" 
               />
               <div className="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-12">
@@ -187,12 +187,12 @@ const About = () => {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: idx * 0.2 }}
-                  className="relative group overflow-hidden rounded-[2.5rem] shadow-xl flex-1 aspect-square md:aspect-auto"
+                  className="relative group overflow-hidden rounded-[2.5rem] shadow-xl"
                 >
                   <img 
                     src={item.url} 
                     alt={item.title} 
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                    className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-110" 
                     referrerPolicy="no-referrer" 
                   />
                   <div className="absolute inset-0 bg-primary/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-6 text-center">
@@ -217,12 +217,12 @@ const About = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.1 + 0.4 }}
-                className="md:col-span-4 relative group overflow-hidden rounded-[2.5rem] shadow-lg aspect-[4/3]"
+                className="md:col-span-4 relative group overflow-hidden rounded-[2.5rem] shadow-lg"
               >
                 <img 
                   src={item.url} 
                   alt={item.title} 
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                  className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-110" 
                   referrerPolicy="no-referrer" 
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-8">

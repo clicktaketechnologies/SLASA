@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.4.0 — Design Feedback Round 3 (2026-12-28)
+
+All five notes from the client's third feedback deck are applied.
+
+- **"View Courses" button is now white** — the hero's secondary button previously rendered in dark blue (the generic outline-button style overrode the white classes, making it nearly invisible on the blue hero). It now has a white border and white text, filling white on hover.
+- **New "Why Students Love Us" section** — this section was missing from the site entirely. It now sits between the pricing offer and the results stats: three photo cards — *Perfect Level of Challenge*, *Visible Progress* and *Confidence Building*.
+- **Gold Standard section photo replaced** — the square photo now shows students celebrating with medals (previously a single student with a "Great Scientist of the Week" card).
+- **About gallery main photo replaced** — the large gallery photo now shows an interactive smartboard lesson (previously the group photo of teaching staff, which still appears in the safety section on the home page).
+- **About gallery photos show in full** — the gallery no longer crops photos into fixed 16:10 / square / 4:3 frames; every picture keeps its natural shape so nothing is cut off.
+
 ## v3.3.1 — Sign-In Fix: CORS Default Origins (2026-12-27)
 
 Signing in on the website failed with **"Failed to fetch"** although the API, the database and every login account were healthy. Root cause: the `ALLOWED_ORIGIN` environment variable was not set on the Render service, which disabled the API's CORS middleware entirely — the browser's login preflight (`OPTIONS /api/auth/login`) got a 404 and the browser blocked the sign-in request.

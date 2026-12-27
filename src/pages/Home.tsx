@@ -148,7 +148,7 @@ const Home = () => {
                 <Link to="/book-assessment" className="inline-flex items-center justify-center bg-white text-primary border-2 border-secondary text-lg px-10 py-5 rounded-2xl font-bold shadow-lg shadow-black/10 hover:bg-secondary hover:text-white hover:border-secondary transition-all duration-300 active:scale-95">
                   Book Free Assessment
                 </Link>
-                <Link to="/courses" className="btn-outline border-white text-white hover:bg-white/10 text-lg px-10 py-5">
+                <Link to="/courses" className="inline-flex items-center justify-center border-2 border-white text-white text-lg px-10 py-5 rounded-2xl font-bold shadow-lg shadow-black/10 hover:bg-white hover:text-primary transition-all duration-300 active:scale-95">
                   View Courses
                 </Link>
               </div>
@@ -464,7 +464,7 @@ const Home = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row items-center gap-20">
             {/* Left: Visuals */}
-            <div className="lg:w-1/2 relative">
+            <div className="lg:w-1/2 relative pb-20">
               <div className="absolute -inset-4 bg-accent-yellow/20 rounded-[4rem] blur-3xl opacity-30 animate-pulse"></div>
               <div className="relative z-10 grid grid-cols-2 gap-4">
                 <motion.div 
@@ -484,9 +484,9 @@ const Home = () => {
                     className="rounded-[3rem] overflow-hidden shadow-2xl border-4 border-white"
                   >
                     <img 
-                      src="/images/gallery/student-certificate-boy.jpg" 
-                      alt="Classroom" 
-                      className="w-full h-full object-cover aspect-square"
+                      src="/images/gallery/medal-boys.jpg" 
+                      alt="Students celebrating achievements with medals" 
+                      className="w-full h-auto object-cover"
                       referrerPolicy="no-referrer"
                     />
                   </motion.div>
@@ -501,12 +501,12 @@ const Home = () => {
               <motion.div 
                 animate={{ y: [0, -20, 0] }}
                 transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -bottom-10 -right-10 z-20 bg-white p-8 rounded-[3rem] shadow-2xl border-2 border-accent-yellow/30 flex flex-col items-center text-center max-w-[200px]"
+                className="absolute -bottom-2 -right-2 md:-right-6 z-20 bg-white p-4 rounded-3xl shadow-2xl border-2 border-accent-yellow/30 flex items-center gap-3"
               >
-                <div className="w-16 h-16 bg-accent-yellow rounded-2xl flex items-center justify-center text-primary mb-4 shadow-lg">
-                  <Star size={32} fill="currentColor" />
+                <div className="w-10 h-10 bg-accent-yellow rounded-xl flex items-center justify-center text-primary shrink-0 shadow">
+                  <Star size={20} fill="currentColor" />
                 </div>
-                <p className="font-black text-primary text-sm uppercase tracking-widest">Gold Standard Tuition</p>
+                <p className="font-black text-primary text-xs uppercase tracking-widest leading-snug">Gold Standard<br />Tuition</p>
               </motion.div>
             </div>
 
@@ -711,6 +711,62 @@ const Home = () => {
               Book Free Assessment
             </Link>
           </motion.div>
+        </div>
+      </section>
+
+      {/* 5b. WHY STUDENTS LOVE US */}
+      <section className="py-24 bg-white relative overflow-hidden">
+        <div className="absolute inset-0 opacity-[0.03] pointer-events-none">
+          <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/gplay.png')]"></div>
+        </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="text-4xl md:text-5xl font-black mb-6 text-primary tracking-tight">
+              Why Students <span className="text-secondary">Love Us</span>
+            </h2>
+            <p className="text-black text-xl">We create an environment where learning is engaging and rewarding.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              {
+                image: '/images/gallery/focused-study-boys.jpg',
+                title: 'Perfect Level of Challenge',
+                desc: 'We push students just enough to grow, without overwhelming them.'
+              },
+              {
+                image: '/images/gallery/hard-work-boy.jpg',
+                title: 'Visible Progress',
+                desc: 'Regular assessments and feedback show exactly how much they are improving.'
+              },
+              {
+                image: '/images/gallery/medal-achievement.jpg',
+                title: 'Confidence Building',
+                desc: 'Our positive environment helps students believe in their own potential.'
+              }
+            ].map((item, idx) => (
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.15 }}
+                viewport={{ once: true }}
+                className="group"
+              >
+                <div className="rounded-[2.5rem] overflow-hidden shadow-xl border border-primary/10 mb-8 group-hover:shadow-2xl transition-shadow duration-300">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="w-full h-auto object-cover"
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+                <h3 className="text-2xl font-black text-primary mb-3 tracking-tight">{item.title}</h3>
+                <p className="text-black/70 text-lg leading-relaxed font-medium">{item.desc}</p>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 

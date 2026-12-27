@@ -16,20 +16,25 @@
 // ============================================================
 
 /** Semantic application version of the deployed frontend build. */
-export const APP_VERSION = 'v3.3.1';
+export const APP_VERSION = 'v3.4.0';
 
 /** Target database schema version. Bump when a data migration is added. */
 export const SCHEMA_VERSION = 3;
 
 /** Build/deployment tag (git tag or CI build id) recorded on publish. */
-export const GIT_BUILD_TAG = 'v3.3.1+build.2026-12-27';
+export const GIT_BUILD_TAG = 'v3.4.0+build.2026-12-28';
 
 /** Fallback notes shown in "What's New" when the registry is unreachable. */
 export const CURRENT_RELEASE_NOTES = {
-  title: 'Sign-In Fix',
-  new_features: [],
+  title: 'Design Feedback Round 3',
+  new_features: [
+    'New "Why Students Love Us" section on the home page — challenge, visible progress and confidence building',
+  ],
   bug_fixes: [
-    'Website sign-in works again — the API now allows the website origin even when the ALLOWED_ORIGIN server setting is missing (was showing "Failed to fetch")',
+    '"View Courses" button in the hero is now white (border and text), clearly visible on the blue background',
+    'Gold Standard section shows a new photo of students celebrating with medals',
+    'About page gallery shows a new interactive smartboard lesson photo',
+    'About page gallery photos now display in full, without cropping',
   ],
 };
 
