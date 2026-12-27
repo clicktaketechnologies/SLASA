@@ -16,13 +16,13 @@
 // ============================================================
 
 /** Semantic application version of the deployed frontend build. */
-export const APP_VERSION = 'v3.4.0';
+export const APP_VERSION = 'v3.4.1';
 
 /** Target database schema version. Bump when a data migration is added. */
 export const SCHEMA_VERSION = 3;
 
 /** Build/deployment tag (git tag or CI build id) recorded on publish. */
-export const GIT_BUILD_TAG = 'v3.4.0+build.2026-12-28';
+export const GIT_BUILD_TAG = 'v3.4.1+build.2026-12-28';
 
 /** Fallback notes shown in "What's New" when the registry is unreachable. */
 export const CURRENT_RELEASE_NOTES = {
@@ -33,7 +33,7 @@ export const CURRENT_RELEASE_NOTES = {
   bug_fixes: [
     '"View Courses" button in the hero is now white (border and text), clearly visible on the blue background',
     'Gold Standard section shows a new photo of students celebrating with medals',
-    'About page gallery shows a new interactive smartboard lesson photo',
+    'About page gallery shows a new adult English & Maths learning session photo',
     'About page gallery photos now display in full, without cropping',
   ],
 };

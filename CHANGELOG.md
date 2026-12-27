@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.4.1 — Photo Caption Correction (2026-12-28)
+
+The new About gallery photo introduced in v3.4.0 is titled correctly: it shows one of our **adult English & Maths learning sessions** (tutor guiding a small group — whiteboard: English / Maths, "Learn, Develop, Progress, Belong"). The image file is renamed to `adult-learning-session.jpg` to match.
+
 ## v3.4.0 — Design Feedback Round 3 (2026-12-28)
 
 All five notes from the client's third feedback deck are applied.

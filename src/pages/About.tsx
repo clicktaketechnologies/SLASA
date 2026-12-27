@@ -11,7 +11,7 @@ const About = () => {
   ];
 
   const galleryItems = [
-    { url: '/images/gallery/smartboard-lesson.jpg', title: 'Interactive Smartboard Lessons', category: 'Our Classrooms' },
+    { url: '/images/gallery/adult-learning-session.jpg', title: 'English & Maths Adult Learning', category: 'Our Classrooms' },
     { url: '/images/gallery/individual-attention.jpg', title: 'Interactive learning with individual attention', category: 'Our Classrooms' },
     { url: '/images/gallery/gcse-maths-lesson.jpg', title: 'GCSE Maths in Action', category: 'Lessons' },
     { url: '/images/venue/slasa-centre.jpg', title: 'Our Tuition Centre', category: 'Our Centre' },
