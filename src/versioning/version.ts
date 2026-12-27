@@ -16,25 +16,27 @@
 // ============================================================
 
 /** Semantic application version of the deployed frontend build. */
-export const APP_VERSION = 'v3.4.1';
+export const APP_VERSION = 'v3.5.0';
 
 /** Target database schema version. Bump when a data migration is added. */
 export const SCHEMA_VERSION = 3;
 
 /** Build/deployment tag (git tag or CI build id) recorded on publish. */
-export const GIT_BUILD_TAG = 'v3.4.1+build.2026-12-28';
+export const GIT_BUILD_TAG = 'v3.5.0+build.2026-12-28';
 
 /** Fallback notes shown in "What's New" when the registry is unreachable. */
 export const CURRENT_RELEASE_NOTES = {
-  title: 'Design Feedback Round 3',
+  title: 'Academic Management Suite',
   new_features: [
-    'New "Why Students Love Us" section on the home page — challenge, visible progress and confidence building',
+    'Homework & Assignments module — tutors set homework per key stage (KS1–A Level) with due dates and attachments; students submit work and see marks & tutor feedback (Pending / Submitted / Checked / Late)',
+    'MCQs & Quizzes — question bank with difficulty, explanations and CSV/JSON bulk import; students take timed quizzes with auto-submit, score breakdowns and weak-topic tags',
+    'Student Portal essentials — timetable with live class links and attendance, study materials library (PDF/video embeds), progress trend chart and a Doubt Q&A thread',
+    'AMS integration — the Students module now shows records synced read-only from the Academy Management System (ams.clicktaketech.com) with a Synced / Cached / Offline badge and retry',
+    'Admin sidebar rebuilt as a full-height sticky panel with grouped sections (Operations, Academic Management, System) — no more white gap below Logout',
   ],
   bug_fixes: [
-    '"View Courses" button in the hero is now white (border and text), clearly visible on the blue background',
-    'Gold Standard section shows a new photo of students celebrating with medals',
-    'About page gallery shows a new adult English & Maths learning session photo',
-    'About page gallery photos now display in full, without cropping',
+    'Admin sidebar now spans the full viewport height and scrolls internally on smaller screens',
+    'AMS outages never affect local CMS or academic records — the panel falls back to cached data, then clearly-labelled demo data',
   ],
 };
 

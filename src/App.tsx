@@ -53,6 +53,12 @@ const AdminVersions = lazy(() => import('./admin/Versions'));
 const TeacherPortal = lazy(() => import('./admin/TeacherPortal'));
 const StudentPortal = lazy(() => import('./admin/StudentPortal'));
 const ParentPortal = lazy(() => import('./admin/ParentPortal'));
+const HomeworkManager = lazy(() => import('./admin/HomeworkManager'));
+const QuizManager = lazy(() => import('./admin/QuizManager'));
+const StudyMaterials = lazy(() => import('./admin/StudyMaterials'));
+const StudentHomework = lazy(() => import('./admin/StudentHomework'));
+const StudentQuizzes = lazy(() => import('./admin/StudentQuizzes'));
+const StudentTimetable = lazy(() => import('./admin/StudentTimetable'));
 
 import { GuardedPage } from './admin/guards';
 import { Role } from './types';
@@ -62,6 +68,10 @@ const ADMIN_ROLES: Role[] = ['super_admin', 'admin'];
 const TEACHER_ROLES: Role[] = ['super_admin', 'admin', 'staff', 'teacher'];
 const STUDENT_ROLES: Role[] = ['student', 'super_admin', 'admin'];
 const PARENT_ROLES: Role[] = ['parent', 'super_admin', 'admin'];
+/** Staff + teachers — everyone who manages academic content. */
+const ACADEMIC_ROLES: Role[] = ['super_admin', 'admin', 'staff', 'teacher'];
+/** Library is read for students, managed by staff/teachers. */
+const LIBRARY_ROLES: Role[] = ['student', 'super_admin', 'admin', 'staff', 'teacher'];
 
 const PageFallback = () => (
   <div className="pt-40 pb-40 flex items-center justify-center">
@@ -197,6 +207,16 @@ const AppContent = () => {
               <Route path="parent/progress" element={<GuardedPage roles={PARENT_ROLES} component={ParentPortal} />} />
               <Route path="parent/feedback" element={<ParentPortal />} />
               <Route path="parent/updates" element={<ParentPortal />} />
+
+              {/* Academic Management (v3.5) — staff/tutor tools */}
+              <Route path="homework" element={<GuardedPage roles={ACADEMIC_ROLES} component={HomeworkManager} />} />
+              <Route path="quizzes" element={<GuardedPage roles={ACADEMIC_ROLES} component={QuizManager} />} />
+              <Route path="materials" element={<GuardedPage roles={LIBRARY_ROLES} component={StudyMaterials} />} />
+
+              {/* Academic Management (v3.5) — student views */}
+              <Route path="student/homework" element={<GuardedPage roles={STUDENT_ROLES} component={StudentHomework} />} />
+              <Route path="student/quizzes" element={<GuardedPage roles={STUDENT_ROLES} component={StudentQuizzes} />} />
+              <Route path="student/timetable" element={<GuardedPage roles={STUDENT_ROLES} component={StudentTimetable} />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

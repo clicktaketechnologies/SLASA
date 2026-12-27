@@ -1,5 +1,16 @@
 # Changelog
 
+## v3.5.0 — Academic Management Suite (2026-12-28)
+
+The admin panel, tutor view and student portal gain a full academic management layer, external AMS integration and a rebuilt sidebar.
+
+- **Sidebar rebuilt — full height & sticky** — the dark admin sidebar previously stopped halfway down the page leaving white space below Logout. The shell is now a full-height flex layout (`min-h-screen flex items-stretch`) with a sticky, full-viewport sidebar (`w-64 shrink-0 sticky top-0 h-screen flex flex-col justify-between overflow-y-auto`); nav items are compact and grouped into *Operations*, *Academic Management* and *System* sections, and the mobile drawer still slides in cleanly with an overlay.
+- **Homework & Assignments** — staff/tutors create homework (title, subject, key stage KS1–A Level, due date, attachment link, instructions) for all or selected students. The submissions view shows the full class roster with **Pending / Submitted / Checked / Late** status, submitted notes & file links, and inline marks + feedback. Students view assigned homework, filter by status, submit notes/file URL and see marks & feedback.
+- **MCQs & Quizzes** — question bank (subject, topic, difficulty, 4 options, correct answer, explanation) with single-add and **CSV/JSON bulk import** (with validation preview and error report) plus CSV export. Students take **timed quizzes** (1 min/question) with auto-submit on timeout, score breakdown, per-question explanations for wrong answers and weak-topic tagging. Staff see every attempt with scores and weak topics.
+- **Student portal essentials** — Timetable & attendance page with live class links from scheduled sessions and an AMS attendance summary; Study Materials library (PDF viewer, YouTube/Vimeo embeds, links) that staff/tutors populate; progress dashboard now has a **GPA trend chart** (recharts) across graded homework and quizzes, weak-topic chips and a **Doubt Q&A thread** (students ask, tutors answer from the Homework module).
+- **AMS integration** — new centralised service layer (`src/services/amsApi.ts`) for `https://ams.clicktaketech.com/slasa` with optional bearer/API-key auth from env, response normalisation, request timeouts, localStorage caching and a mock fallback. The Students module gains an **AMS Records** tab: students, enrolled courses/batches, attendance summaries and fee/invoice status — with skeleton loaders, error banner, retry button and a **Synced with AMS / Cached / AMS offline / demo** badge. AMS records are read-only and never overwrite local CMS/academic data; when the AMS is down the panel keeps working from cache.
+- **Data persistence** — homework, submissions, question bank, quiz attempts, study materials and doubt threads persist through the existing Turso-backed API (`homework`, `homework_submissions`, `question_bank`, `quiz_attempts`, `study_materials`, `doubt_threads` collections). TypeScript compiles with zero errors and no horizontal overflow at desktop or mobile widths.
+
 ## v3.4.1 — Photo Caption Correction (2026-12-28)
 
 The new About gallery photo introduced in v3.4.0 is titled correctly: it shows one of our **adult English & Maths learning sessions** (tutor guiding a small group — whiteboard: English / Maths, "Learn, Develop, Progress, Belong"). The image file is renamed to `adult-learning-session.jpg` to match.

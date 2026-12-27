@@ -233,6 +233,174 @@ export interface SiteSettings {
   };
 }
 
+// ---------- Academic Management (v3.5) ----------
+
+/** Key stages used across homework, quizzes and materials. */
+export type KeyStage = 'KS1' | 'KS2' | 'KS3' | 'GCSE' | 'A Level';
+
+export const KEY_STAGES: KeyStage[] = ['KS1', 'KS2', 'KS3', 'GCSE', 'A Level'];
+
+export const KEY_STAGE_LABELS: Record<KeyStage, string> = {
+  KS1: 'KS1 (Y1-2)',
+  KS2: 'KS2 (Y3-6)',
+  KS3: 'KS3 (Y7-9)',
+  GCSE: 'GCSE (Y10-11)',
+  'A Level': 'A Level (Y12-13)',
+};
+
+export type HomeworkStatus = 'pending' | 'submitted' | 'checked' | 'late';
+
+/** Firestore: homework/{id} — created by admin/tutors. */
+export interface Homework {
+  id: string;
+  title: string;
+  description: string;
+  subject: string;
+  keyStage: KeyStage;
+  /** Optional attachment (worksheet, slides…) — external URL. */
+  attachmentUrl?: string;
+  dueDate: { seconds: number; nanoseconds: number };
+  /** 'all' = every active student; otherwise explicit student ids. */
+  audience: 'all' | 'selected';
+  studentIds?: string[];
+  createdBy: string;
+  createdByName: string;
+  createdAt: { seconds: number; nanoseconds: number };
+}
+
+/** Firestore: homework_submissions/{id} — one per student per homework. */
+export interface HomeworkSubmission {
+  id: string;
+  homeworkId: string;
+  homeworkTitle?: string;
+  studentId: string;
+  studentName: string;
+  notes?: string;
+  fileUrl?: string;
+  status: HomeworkStatus;
+  submittedAt?: { seconds: number; nanoseconds: number } | null;
+  marks?: number | null;
+  maxMarks?: number;
+  feedback?: string;
+  checkedBy?: string;
+  checkedByName?: string;
+  checkedAt?: { seconds: number; nanoseconds: number } | null;
+}
+
+export type QuestionDifficulty = 'easy' | 'medium' | 'hard';
+
+/** Firestore: question_bank/{id} — MCQ question bank item. */
+export interface QuestionBankItem {
+  id: string;
+  subject: string;
+  topic: string;
+  difficulty: QuestionDifficulty;
+  question: string;
+  options: string[]; // exactly 4
+  correctIndex: number; // 0-3
+  explanation: string;
+  keyStage?: KeyStage;
+  createdBy?: string;
+  createdByName?: string;
+  createdAt?: { seconds: number; nanoseconds: number };
+}
+
+/** Firestore: quiz_attempts/{id} — one per completed quiz run. */
+export interface QuizAttempt {
+  id: string;
+  studentId: string;
+  studentName: string;
+  subject: string;
+  questionIds: string[];
+  answers: number[]; // selected option index per question (-1 = skipped)
+  score: number;
+  total: number;
+  durationSec: number;
+  weakTopics: string[];
+  startedAt: { seconds: number; nanoseconds: number };
+  completedAt: { seconds: number; nanoseconds: number };
+}
+
+export type MaterialType = 'pdf' | 'video' | 'link';
+
+/** Firestore: study_materials/{id} — PDFs, video embeds, links. */
+export interface StudyMaterial {
+  id: string;
+  title: string;
+  description?: string;
+  subject: string;
+  keyStage: KeyStage;
+  type: MaterialType;
+  url: string;
+  uploadedBy: string;
+  uploadedByName: string;
+  createdAt: { seconds: number; nanoseconds: number };
+}
+
+/** Firestore: doubt_threads/{id} — student question / tutor answer. */
+export interface DoubtThread {
+  id: string;
+  studentId: string;
+  studentName: string;
+  subject: string;
+  question: string;
+  answer?: string;
+  answeredBy?: string;
+  answeredByName?: string;
+  answeredAt?: { seconds: number; nanoseconds: number } | null;
+  createdAt: { seconds: number; nanoseconds: number };
+}
+
+// ---------- AMS integration (v3.5) ----------
+
+export type AmsSyncStatus = 'live' | 'cached' | 'offline';
+
+/** Normalised AMS student record (see src/services/amsApi.ts). */
+export interface AmsStudent {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  yearGroup: string;
+  keyStage: string;
+  status: string;
+  guardianName: string;
+  guardianPhone: string;
+}
+
+export interface AmsEnrollment {
+  id: string;
+  studentId: string;
+  courseTitle: string;
+  batch: string;
+  subject: string;
+  progressPct: number;
+  startDate: string | null;
+  endDate: string | null;
+}
+
+export interface AmsAttendanceSummary {
+  studentId: string;
+  present: number;
+  absent: number;
+  late: number;
+  excused: number;
+  totalSessions: number;
+  ratePct: number;
+}
+
+export interface AmsInvoice {
+  id: string;
+  studentId: string;
+  studentName: string;
+  description: string;
+  amount: number;
+  currency: string;
+  status: 'paid' | 'pending' | 'overdue' | string;
+  dueDate: string | null;
+  paidDate: string | null;
+}
+
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   academyName: 'Slasa Academy',
   supportEmail: 'info@slasa.co.uk',

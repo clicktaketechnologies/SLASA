@@ -101,6 +101,25 @@ function docFilter(root, user) {
       if (!user) return () => false;
       if (isStaff(user) || user.role === 'teacher') return null;
       return (doc) => doc.studentId === user.id;
+    case 'homework':
+      // Students/parents only see homework aimed at them ('all' audience or explicit id).
+      if (!user) return () => false;
+      if (isStaff(user) || user.role === 'teacher') return null;
+      return (doc) =>
+        doc.audience === 'all' ||
+        (Array.isArray(doc.studentIds) && doc.studentIds.includes(user.id));
+    case 'homework_submissions':
+      if (!user) return () => false;
+      if (isStaff(user) || user.role === 'teacher') return null;
+      return (doc) => doc.studentId === user.id;
+    case 'quiz_attempts':
+      if (!user) return () => false;
+      if (isStaff(user) || user.role === 'teacher') return null;
+      return (doc) => doc.studentId === user.id;
+    case 'doubt_threads':
+      if (!user) return () => false;
+      if (isStaff(user) || user.role === 'teacher') return null;
+      return (doc) => doc.studentId === user.id;
     default:
       return null;
   }
@@ -124,6 +143,14 @@ function canReadCollection(root, user) {
     case 'feedback':
     case 'submissions':
       return true; // any authenticated, doc-filtered
+    // ---- Academic Management (v3.5) ----
+    case 'homework':
+    case 'homework_submissions':
+    case 'question_bank':
+    case 'quiz_attempts':
+    case 'study_materials':
+    case 'doubt_threads':
+      return true; // any authenticated, doc-filtered where relevant
     case 'audit_log':
     case 'newsletter_subscribers':
     case 'notification_templates':
@@ -139,6 +166,7 @@ function canWrite(op, root, user, existingDoc, incomingData) {
   if (!user) return false;
   const data = incomingData || {};
   const isCreate = op === 'create';
+  const isGrader = isStaff(user) || user.role === 'teacher';
   switch (root) {
     case 'users':
       return false; // panel logins are managed via /api/auth/users only
@@ -172,6 +200,26 @@ function canWrite(op, root, user, existingDoc, incomingData) {
     case 'submissions':
       if (isCreate) return data.studentId === user.id;
       return isAdmin(user) || user.role === 'teacher' || existingDoc?.studentId === user.id;
+    // ---- Academic Management (v3.5) ----
+    case 'homework':
+      // Staff and teachers set, update and delete homework.
+      return isGrader;
+    case 'homework_submissions':
+      // Students create their own submissions; staff/teachers grade (update) anything.
+      if (isCreate) return data.studentId === user.id || isGrader;
+      return isGrader || existingDoc?.studentId === user.id;
+    case 'question_bank':
+      // Question bank is maintained by staff and teachers.
+      return isGrader;
+    case 'quiz_attempts':
+      // Attempts are written by the student themselves (never edited after the fact).
+      return isCreate && data.studentId === user.id;
+    case 'study_materials':
+      return isGrader;
+    case 'doubt_threads':
+      // Students ask; staff/teachers answer (update).
+      if (isCreate) return data.studentId === user.id;
+      return isGrader;
     case 'feedbacks':
       return isAdmin(user); // moderation
     case 'newsletter_subscribers':

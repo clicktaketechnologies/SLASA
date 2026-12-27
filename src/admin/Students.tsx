@@ -27,6 +27,7 @@ import {
   SUBJECTS,
 } from './ui';
 import { StudentRecord, StudentStatus } from '../types';
+import AmsStudentsPanel from './AmsStudentsPanel';
 
 const STATUSES: StudentStatus[] = ['active', 'paused', 'waitlist', 'alumni'];
 
@@ -56,6 +57,7 @@ const emptyForm: FormState = {
 
 const Students: React.FC = () => {
   const { isAdmin } = useAuth();
+  const [view, setView] = useState<'enrolled' | 'ams'>('enrolled');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | StudentStatus>('all');
   const [modalOpen, setModalOpen] = useState(false);
@@ -193,8 +195,8 @@ const Students: React.FC = () => {
   return (
     <div className="space-y-8">
       <PageHeader title="Student & Parent Management" subtitle="Profiles, assigned subjects, status and internal progress notes.">
-        <ExportButton onClick={exportStudents} />
-        {isAdmin && (
+        {view === 'enrolled' && <ExportButton onClick={exportStudents} />}
+        {isAdmin && view === 'enrolled' && (
           <button onClick={() => openEdit(null)} className="btn-primary px-6 py-2.5 text-sm font-bold shadow-lg shadow-secondary/20 flex items-center space-x-2">
             <UserPlus size={16} />
             <span>Add Student</span>
@@ -204,6 +206,26 @@ const Students: React.FC = () => {
 
       <Flash message={flash} />
 
+      {/* View switcher: local enrolled students vs AMS (external) records */}
+      <div className="bg-white border border-neutral-200 p-1.5 rounded-2xl flex items-center flex-wrap gap-1 w-fit">
+        {([['enrolled', 'Enrolled (Local)', Users], ['ams', 'AMS Records', GraduationCap]] as const).map(([key, label, Icon]) => (
+          <button
+            key={key}
+            onClick={() => setView(key)}
+            className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2 ${
+              view === key ? 'bg-primary text-white shadow-md' : 'text-neutral-400 hover:text-neutral-600'
+            }`}
+          >
+            <Icon size={14} />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {view === 'ams' ? (
+        <AmsStudentsPanel />
+      ) : (
+        <>
       <div className="bg-white border border-neutral-200 p-1.5 rounded-2xl flex items-center flex-wrap gap-1 w-fit">
         {(['all', ...STATUSES] as const).map((f) => (
           <button
@@ -307,6 +329,8 @@ const Students: React.FC = () => {
           </table>
         </div>
       </DataTableCard>
+        </>
+      )}
 
       <Modal
         open={modalOpen}

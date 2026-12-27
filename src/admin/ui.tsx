@@ -101,6 +101,14 @@ export const StatusBadge: React.FC<{ status: string; className?: string }> = ({ 
     present: 'bg-green-50 text-green-600',
     pending: 'bg-orange-50 text-orange-600',
     late: 'bg-orange-50 text-orange-600',
+    submitted: 'bg-blue-50 text-blue-600',
+    checked: 'bg-green-50 text-green-600',
+    answered: 'bg-green-50 text-green-600',
+    open: 'bg-orange-50 text-orange-600',
+    easy: 'bg-green-50 text-green-600',
+    medium: 'bg-orange-50 text-orange-600',
+    hard: 'bg-red-50 text-red-600',
+    paid_full: 'bg-green-50 text-green-600',
     paused: 'bg-orange-50 text-orange-600',
     waitlist: 'bg-purple-50 text-purple-600',
     lost: 'bg-red-50 text-red-600',
@@ -179,6 +187,20 @@ export const EmptyState: React.FC<{ message: string; hint?: string }> = ({ messa
 export const Loading: React.FC = () => (
   <div className="flex items-center justify-center py-16">
     <Loader2 className="animate-spin text-primary" size={32} />
+  </div>
+);
+
+/** Shimmering skeleton block used for async panel loading states (AMS sync). */
+export const Skeleton: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <div className={`animate-pulse rounded-2xl bg-neutral-100 ${className}`} aria-hidden />
+);
+
+/** Row of skeleton lines for table-like loading states. */
+export const SkeletonRows: React.FC<{ rows?: number; className?: string }> = ({ rows = 4, className = '' }) => (
+  <div className={`space-y-3 ${className}`} role="status" aria-label="Loading">
+    {Array.from({ length: rows }).map((_, i) => (
+      <Skeleton key={i} className="h-14 w-full" />
+    ))}
   </div>
 );
 
