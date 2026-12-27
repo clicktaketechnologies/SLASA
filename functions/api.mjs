@@ -24,11 +24,18 @@ const COOKIE_NAME = 'slasa_session';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 // Comma-separated list of browser origins allowed to call this
 // API with credentials (e.g. https://slasa-uk.web.app). Empty =
-// same-origin only (Firebase Functions / local dev).
-const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGIN || '')
+// fall back to the known production frontends (see below).
+const CONFIGURED_ORIGINS = (process.env.ALLOWED_ORIGIN || '')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
+// Safety net: when ALLOWED_ORIGIN is not configured on the host
+// (Render), the CORS middleware used to be disabled entirely —
+// browser sign-ins then failed with "Failed to fetch" (preflight
+// 404). Default to the production frontends instead so logins
+// always work; set ALLOWED_ORIGIN to override.
+const DEFAULT_ORIGINS = ['https://slasa-uk.web.app', 'https://slasa-uk.firebaseapp.com'];
+const ALLOWED_ORIGINS = CONFIGURED_ORIGINS.length > 0 ? CONFIGURED_ORIGINS : DEFAULT_ORIGINS;
 
 if (!TURSO_URL || !TURSO_TOKEN) {
   console.warn('[api] TURSO_DATABASE_URL / TURSO_AUTH_TOKEN missing — API will fail. Check .env');

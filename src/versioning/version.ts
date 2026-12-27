@@ -16,21 +16,21 @@
 // ============================================================
 
 /** Semantic application version of the deployed frontend build. */
-export const APP_VERSION = 'v3.3.0';
+export const APP_VERSION = 'v3.3.1';
 
 /** Target database schema version. Bump when a data migration is added. */
 export const SCHEMA_VERSION = 3;
 
 /** Build/deployment tag (git tag or CI build id) recorded on publish. */
-export const GIT_BUILD_TAG = 'v3.3.0+build.2026-12-27';
+export const GIT_BUILD_TAG = 'v3.3.1+build.2026-12-27';
 
 /** Fallback notes shown in "What's New" when the registry is unreachable. */
 export const CURRENT_RELEASE_NOTES = {
-  title: 'Academy Login in the Header',
-  new_features: [
-    'New "Academy Login" link in the website header — jump straight to the SLASA Academy Management System (AMS) portal at ams.clicktaketech.com/slasa',
+  title: 'Sign-In Fix',
+  new_features: [],
+  bug_fixes: [
+    'Website sign-in works again — the API now allows the website origin even when the ALLOWED_ORIGIN server setting is missing (was showing "Failed to fetch")',
   ],
-  bug_fixes: [],
 };
 
 // ---------------- types: release registry ----------------

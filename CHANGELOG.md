@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.3.1 — Sign-In Fix: CORS Default Origins (2026-12-27)
+
+Signing in on the website failed with **"Failed to fetch"** although the API, the database and every login account were healthy. Root cause: the `ALLOWED_ORIGIN` environment variable was not set on the Render service, which disabled the API's CORS middleware entirely — the browser's login preflight (`OPTIONS /api/auth/login`) got a 404 and the browser blocked the sign-in request.
+
+- **CORS safety net**: when `ALLOWED_ORIGIN` is not configured, the API now defaults to allowing the production frontends (`https://slasa-uk.web.app`, `https://slasa-uk.firebaseapp.com`) instead of turning CORS off. Setting `ALLOWED_ORIGIN` still overrides the default.
+- **No account changes needed**: all seeded logins (super admin, admin, staff, teacher, student, parent) were verified working directly against the API — the fix only affects browser access.
+
 ## v3.3.0 — Academy Login in the Header (2026-12-27)
 
 The header's top bar now has a second login link right after **Portal Login**: **Academy Login**, which opens the SLASA Academy Management System (AMS) portal at `https://ams.clicktaketech.com/slasa` in a new tab.
