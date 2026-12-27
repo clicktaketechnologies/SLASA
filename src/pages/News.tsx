@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Calendar, ArrowRight, Tag, User, MessageSquare, Loader2, CheckCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { collection, onSnapshot, query, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import { db } from '../firebase';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { isEmail } from '../lib/format';
 
@@ -44,10 +44,9 @@ const News = () => {
       setArticles(newsData);
       setLoading(false);
     }, (err) => {
-      console.error("Error fetching news:", err);
+      console.warn('News unavailable:', (err as Error)?.message || err);
       setArticles([]);
       setLoading(false);
-      handleFirestoreError(err, OperationType.LIST, 'news');
     });
 
     return () => unsubscribe();

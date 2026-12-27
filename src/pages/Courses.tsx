@@ -230,7 +230,7 @@ const Courses = () => {
             <div className="absolute -inset-4 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-[4rem] blur-2xl opacity-50 group-hover:opacity-75 transition-opacity"></div>
             <div className="relative rounded-[3.5rem] overflow-hidden shadow-2xl aspect-video bg-primary/5">
               <img 
-                src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=1920" 
+                src="/images/gallery/focused-study-boys.jpg" 
                 alt="Learning Environment" 
                 className="w-full h-full object-cover"
               />
@@ -327,7 +327,7 @@ const Courses = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
             <div className="order-2 lg:order-1">
               <img 
-                src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&q=80&w=1000" 
+                src="/images/about/one-to-one-tuition.jpg" 
                 className="rounded-[3rem] shadow-2xl" 
                 alt="Personalised Learning" 
               />

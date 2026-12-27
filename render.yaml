@@ -26,8 +26,12 @@ services:
     plan: free                  # note: free sleeps after 15 min idle (slow first login)
     region: frankfurt           # closest to Turso eu-west-1
     branch: main
-    buildCommand: npm ci
-    startCommand: npm start     # → node server.mjs (binds $PORT)
+    # IMPORTANT: do NOT run `npm run build` / `vite build` here.
+    # The frontend is hosted on Firebase Hosting; this service only
+    # runs the Express API (server.mjs). A Vite build on a free
+    # 512 MB instance dies with "JavaScript heap out of memory".
+    buildCommand: npm ci --no-audit --no-fund
+    startCommand: node server.mjs   # binds $PORT, /api/health for checks
     healthCheckPath: /api/health
     autoDeploy: true            # redeploy on every push to main
     envVars:

@@ -15,8 +15,8 @@ const About = () => {
     { url: '/images/gallery/individual-attention.jpg', title: 'Interactive learning with individual attention', category: 'Our Classrooms' },
     { url: '/images/gallery/gcse-maths-lesson.jpg', title: 'GCSE Maths in Action', category: 'Lessons' },
     { url: '/images/venue/slasa-centre.jpg', title: 'Our Tuition Centre', category: 'Our Centre' },
-    { url: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=800', title: 'Group Collaboration', category: 'Student Life' },
-    { url: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&q=80&w=800', title: 'Focused Study', category: 'Student Life' },
+    { url: '/images/gallery/star-students-table.jpg', title: 'Star Students of the Week', category: 'Student Life' },
+    { url: '/images/gallery/medal-achievement.jpg', title: 'Celebrating Every Achievement', category: 'Student Life' },
   ];
 
   return (
@@ -58,8 +58,8 @@ const About = () => {
             </div>
             <div className="relative">
               <img 
-                src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=1000" 
-                alt="Academy life" 
+                src="/images/about/one-to-one-tuition.jpg" 
+                alt="One-to-one tuition at Slasa Academy" 
                 className="rounded-[3rem] shadow-2xl"
                 referrerPolicy="no-referrer"
               />

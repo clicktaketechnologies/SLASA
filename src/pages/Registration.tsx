@@ -3,7 +3,7 @@ import { useLocation, Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { User, GraduationCap, Phone, Mail, Calendar, BookOpen, FileText, CheckCircle, Clock, Award, Upload, AlertCircle } from 'lucide-react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import { db } from '../firebase';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { isEmail, isPhone } from '../lib/format';
 
@@ -112,8 +112,7 @@ const Registration = () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: any) {
       console.error("Error submitting registration:", err);
-      setError("Failed to submit registration. Please try again.");
-      handleFirestoreError(err, OperationType.WRITE, 'leads');
+      setError("Could not reach the server — please try again in a moment.");
     } finally {
       setSubmitting(false);
     }

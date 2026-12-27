@@ -67,13 +67,13 @@ const Venue = () => {
 
           <div className="grid grid-cols-2 gap-4">
             <img 
-              src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&q=80&w=800" 
+              src="/images/gallery/gcse-maths-lesson.jpg" 
               alt="Classroom" 
               className="rounded-3xl w-full h-64 object-cover shadow-lg"
               referrerPolicy="no-referrer"
             />
             <img 
-              src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&q=80&w=800" 
+              src="/images/gallery/hard-work-boy.jpg" 
               alt="Library" 
               className="rounded-3xl w-full h-64 object-cover shadow-lg mt-8"
               referrerPolicy="no-referrer"

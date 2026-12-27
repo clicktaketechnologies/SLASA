@@ -191,7 +191,7 @@ const Home = () => {
             >
               <div className="relative z-10 rounded-[3rem] overflow-hidden shadow-2xl border-8 border-white/10 group">
                 <img 
-                  src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=1200" 
+                  src="/images/gallery/star-students-table.jpg" 
                   alt="Students learning" 
                   className="w-full h-[500px] object-cover transition-transform duration-700 group-hover:scale-105"
                   referrerPolicy="no-referrer"
@@ -472,7 +472,7 @@ const Home = () => {
                   className="rounded-[3rem] overflow-hidden shadow-2xl border-4 border-white"
                 >
                   <img 
-                    src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&q=80&w=600" 
+                    src="/images/gallery/sats-certificate-girl.jpg" 
                     alt="Student learning" 
                     className="w-full h-full object-cover aspect-[4/5]"
                     referrerPolicy="no-referrer"
@@ -484,7 +484,7 @@ const Home = () => {
                     className="rounded-[3rem] overflow-hidden shadow-2xl border-4 border-white"
                   >
                     <img 
-                      src="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&q=80&w=600" 
+                      src="/images/gallery/student-certificate-boy.jpg" 
                       alt="Classroom" 
                       className="w-full h-full object-cover aspect-square"
                       referrerPolicy="no-referrer"
@@ -837,7 +837,7 @@ const Home = () => {
               >
                 <div className="absolute -inset-4 bg-secondary/20 rounded-[4rem] blur-3xl opacity-30 animate-pulse"></div>
                 <img 
-                  src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=800" 
+                  src="/images/gallery/dbs-teaching-staff.jpg" 
                   alt="Safe learning environment" 
                   className="relative z-10 rounded-[4rem] shadow-2xl border-8 border-white/10"
                   referrerPolicy="no-referrer"

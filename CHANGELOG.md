@@ -1,5 +1,32 @@
 # Changelog
 
+## v3.2.0 — Real Photos Everywhere, Feedback Fix & Render Build Fix (2026-12-27)
+
+Every remaining stock (Unsplash) photo on the public site is replaced with real photos from the academy, and two deployment bugs are fixed.
+
+### 🖼️ Real photos everywhere
+- **About page**: the "Empowering the Next Generation" section now shows a real one-to-one tuition session; the gallery strip shows real star students and a medal celebration.
+- **Gallery page**: four new real photos — our community event, student certificate celebrations, SATs & 11+ success and focused study.
+- **Home page**: hero and trust-section images are real centre photos (star students, SATs success, classroom learning, DBS-checked teaching staff).
+- **Courses page**: "Learning Environment" and "Personalised Learning" sections use real study and one-to-one tuition photos.
+- **Venue & Certifications pages**: real classroom / study photos and a real education professional.
+- **Our Teachers & Staff page**: now shows only the real team — Zahid Qureshi (Head of Academy), Atiq ur Rahman (Lead English Tutor) and Mahrukh Touqeer (Urdu & Maths Language Head). The three placeholder profiles (James Taylor, Emily Chen, Robert Brown) are removed.
+
+### 🐛 Feedback page fix
+- The Public Feedback Wall no longer shows "Failed to load feedback" when the data API is briefly unreachable (e.g. the free-tier Render backend waking up) — it falls back to the normal empty wall, while form submissions still report errors honestly.
+- A community-event photo added under the feedback wall.
+
+### 🖥️ Render backend build fix
+- `npm run build` now goes through `scripts/build.mjs`, which detects Render (`RENDER=true`) and **skips the frontend build** — the backend service only needs `server.mjs`. This fixes the `vite build` crash ("JavaScript heap out of memory", SIGABRT) on free 512 MB Render instances.
+- `render.yaml` `buildCommand` is now `npm ci --no-audit --no-fund` (install only), `startCommand: node server.mjs`.
+- Note: the Render service must be built from **this** repository (v3.x) — older code (v2.2.0) has no `server.mjs` and cannot serve the API.
+
+## v3.1.0 — Real Photos, British Spellings & Contact Details (2026-12-26)
+
+- Leadership team updated with real staff photos: Zahid Qureshi (Head of Academy), Atiq ur Rahman (Lead English Tutor), Mahrukh Touqeer (Urdu & Maths Language Head) — on the About page and the Teachers & Staff page.
+- Real centre photos for the gallery (DBS-checked teaching staff, interactive classroom), the venue (SLASA Tuition Centre storefront) and the Quality Business Awards 2024 banner.
+- British spellings across the site (personalised, specialised, recognised), updated centre hours (Face-to-Face and Online session times) and corrected contact details (SLASA Ltd, 64-66 Northgate, New Basford; 0796 804 6444).
+
 ## v3.0.0 — Turso Migration: Database Logins & Full Data Layer (2026-12-27)
 
 Firebase Authentication and Firestore are fully replaced by a Turso (libSQL) database + a small Node/Express API. This fixes the `auth/configuration-not-found` login error permanently (no Firebase project configuration is needed for sign-in at all) and moves every login and all site/panel data into your own database.

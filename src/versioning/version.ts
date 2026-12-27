@@ -16,27 +16,26 @@
 // ============================================================
 
 /** Semantic application version of the deployed frontend build. */
-export const APP_VERSION = 'v3.1.0';
+export const APP_VERSION = 'v3.2.0';
 
 /** Target database schema version. Bump when a data migration is added. */
 export const SCHEMA_VERSION = 3;
 
 /** Build/deployment tag (git tag or CI build id) recorded on publish. */
-export const GIT_BUILD_TAG = 'v3.1.0+build.2026-12-27';
+export const GIT_BUILD_TAG = 'v3.2.0+build.2026-12-27';
 
 /** Fallback notes shown in "What's New" when the registry is unreachable. */
 export const CURRENT_RELEASE_NOTES = {
-  title: 'Real Photos, Real People — Website Content Update',
+  title: 'Real Photos Everywhere — Gallery & Content Update',
   new_features: [
-    'Meet our real leadership team — Zahid Qureshi, Atiq ur Rahman and Mahrukh Touqeer — with their photos',
-    'New gallery photos from the centre: DBS-checked teaching staff and interactive classroom learning',
-    '“#1 Best Rated 2024” Quality Business Awards banner on the home page',
-    'Updated centre hours with Face-to-Face and Online session times, Mon–Sun',
-    'Mobile number 0796 804 6444 added and address corrected to SLASA Ltd, 64-66 Northgate, New Basford',
+    'All stock photos replaced with real photos from the academy — teaching, one-to-one tuition, star students and community events',
+    'New one-to-one tuition photo on the About page and personalised-learning section',
+    'Community event photo added to the Parent Feedback page',
+    'Our Teachers & Staff page now shows only our real team — Zahid Qureshi, Atiq ur Rahman and Mahrukh Touqeer',
   ],
   bug_fixes: [
-    'British spellings fixed across the site (personalised, specialised, recognised)',
-    'Structured Tuition and Careers banners switched to a blue theme',
+    'Feedback wall no longer shows an error while the data service is waking up — it now falls back to the normal empty wall',
+    'Backend deploy on Render fixed: the frontend build is skipped there (it was running out of memory on free instances)',
   ],
 };
 

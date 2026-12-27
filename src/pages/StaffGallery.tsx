@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Users, Loader2, GraduationCap, Award, BookOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import { db } from '../firebase';
 
 interface StaffMember {
   id: string;
@@ -21,10 +21,7 @@ const StaffGallery = () => {
   const fallbackStaff = [
     { id: '1', name: 'Zahid Qureshi', role: 'Head of Academy', bio: 'Leads the academy and its teaching team, helping every child achieve their full potential.', image: '/images/staff/zahid-qureshi.jpg' },
     { id: '2', name: 'Atiq ur Rahman', role: 'Lead English Tutor', bio: 'Heads our English teaching, building students\u2019 reading, writing and exam confidence.', image: '/images/staff/atiq-ur-rahman.jpg' },
-    { id: '3', name: 'Mahrukh Touqeer', role: 'Urdu & Maths Language Head', bio: 'Leads our Urdu and Maths programmes with patience, energy and a love of language.', image: '/images/staff/mahrukh-touqeer.jpg' },
-    { id: '4', name: 'Mr. James Taylor', role: 'Science Coordinator', bio: 'Expert in Physics and Chemistry with a passion for making science accessible.', image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=400' },
-    { id: '5', name: 'Ms. Emily Chen', role: 'English Literature Lead', bio: 'Published author and educator specializing in creative writing and analysis.', image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=400' },
-    { id: '6', name: 'Mr. Robert Brown', role: 'Primary Education Specialist', bio: 'Dedicated to building strong foundations in KS1 and KS2 students.', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=400' }
+    { id: '3', name: 'Mahrukh Touqeer', role: 'Urdu & Maths Language Head', bio: 'Leads our Urdu and Maths programmes with patience, energy and a love of language.', image: '/images/staff/mahrukh-touqeer.jpg' }
   ];
 
   useEffect(() => {
@@ -39,7 +36,9 @@ const StaffGallery = () => {
       setStaff(items.length > 0 ? items : fallbackStaff);
       setLoading(false);
     }, (error) => {
-      handleFirestoreError(error, OperationType.GET, 'staff');
+      // Graceful: fall back to the real staff profiles below if the data
+      // API is unreachable — never leave the page stuck on the spinner.
+      console.warn('Staff list unavailable, using built-in team:', (error as Error)?.message || error);
       setStaff(fallbackStaff);
       setLoading(false);
     });

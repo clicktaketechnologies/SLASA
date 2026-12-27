@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MessageSquare, User, GraduationCap, Phone, Mail, Send, CheckCircle, AlertCircle, Quote } from 'lucide-react';
 import { collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, Timestamp } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import { db } from '../firebase';
 
 interface Feedback {
   id: string;
@@ -43,10 +43,11 @@ const ParentFeedback = () => {
       setFeedbacks(feedbackData);
       setLoading(false);
     }, (err) => {
-      console.error("Error fetching feedback:", err);
-      setError("Failed to load feedback. Please try again later.");
+      // Graceful: if the data API is briefly unreachable (e.g. the free-tier
+      // backend waking up), show the normal empty wall instead of an error.
+      console.warn('Feedback wall unavailable:', (err as Error)?.message || err);
+      setFeedbacks([]);
       setLoading(false);
-      handleFirestoreError(err, OperationType.LIST, 'feedbacks');
     });
 
     return () => unsubscribe();
@@ -73,8 +74,7 @@ const ParentFeedback = () => {
       setTimeout(() => setSubmitted(false), 5000);
     } catch (err: any) {
       console.error("Error submitting feedback:", err);
-      setError("Failed to submit feedback. Please check your information and try again.");
-      handleFirestoreError(err, OperationType.WRITE, 'feedbacks');
+      setError("Could not reach the server — please try again in a moment.");
     } finally {
       setSubmitting(false);
     }
@@ -281,6 +281,21 @@ const ParentFeedback = () => {
                 })}
               </div>
             )}
+
+            {/* Community snapshot */}
+            <div className="relative group overflow-hidden rounded-[2.5rem] shadow-xl border border-primary/10">
+              <img
+                src="/images/gallery/community-event.jpg"
+                alt="Slasa Academy families at a community event"
+                className="w-full h-80 object-cover transition-transform duration-700 group-hover:scale-105"
+                referrerPolicy="no-referrer"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent"></div>
+              <div className="absolute bottom-0 left-0 right-0 p-8">
+                <p className="text-white text-xl font-black mb-1">More than a tuition centre</p>
+                <p className="text-white/80 text-sm">Our students and their families at a Slasa community event.</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>

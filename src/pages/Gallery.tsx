@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Image as ImageIcon, Camera, Loader2 } from 'lucide-react';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import { db } from '../firebase';
 
 interface GalleryItem {
   id: string;
@@ -20,10 +20,10 @@ const Gallery = () => {
     { id: '2', url: '/images/gallery/individual-attention.jpg', title: 'Interactive learning with individual attention' },
     { id: '3', url: '/images/gallery/gcse-maths-lesson.jpg', title: 'GCSE Maths Lesson' },
     { id: '4', url: '/images/venue/slasa-centre.jpg', title: 'Our Tuition Centre' },
-    { id: '5', url: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=800', title: 'Group Study' },
-    { id: '6', url: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&q=80&w=800', title: 'Focused Sessions' },
-    { id: '7', url: 'https://images.unsplash.com/photo-1544531585-9847b68c8c86?auto=format&fit=crop&q=80&w=800', title: 'Student Collaboration' },
-    { id: '8', url: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&q=80&w=800', title: 'Our Facilities' },
+    { id: '5', url: '/images/gallery/community-event.jpg', title: 'Our Community' },
+    { id: '6', url: '/images/gallery/student-certificate-boy.jpg', title: 'Student Achievements' },
+    { id: '7', url: '/images/gallery/sats-certificate-girl.jpg', title: 'SATs & 11+ Success' },
+    { id: '8', url: '/images/gallery/focused-study-boys.jpg', title: 'Focused Study' },
   ];
 
   useEffect(() => {
@@ -38,7 +38,9 @@ const Gallery = () => {
       setImages(items.length > 0 ? items : fallbackImages);
       setLoading(false);
     }, (error) => {
-      handleFirestoreError(error, OperationType.GET, 'gallery');
+      // Graceful: fall back to the built-in gallery if the data API is
+      // unreachable (e.g. the free-tier backend waking up).
+      console.warn('Gallery unavailable, using built-in photos:', (error as Error)?.message || error);
       setImages(fallbackImages);
       setLoading(false);
     });

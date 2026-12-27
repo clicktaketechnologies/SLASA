@@ -122,7 +122,7 @@ const Certifications = () => {
               <div className="absolute inset-0 flex items-end justify-center">
                 <div className="absolute bottom-10 left-1/2 -translate-x-1/2 w-64 h-64 bg-accent-yellow rounded-full"></div>
                 <img 
-                  src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=800" 
+                  src="/images/certifications/education-professional.jpg" 
                   alt="Education Professional" 
                   className="relative z-10 h-full w-auto object-contain object-bottom"
                   referrerPolicy="no-referrer"
