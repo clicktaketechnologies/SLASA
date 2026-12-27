@@ -34,7 +34,17 @@ if (!TURSO_URL || !TURSO_TOKEN) {
   console.warn('[api] TURSO_DATABASE_URL / TURSO_AUTH_TOKEN missing — API will fail. Check .env');
 }
 
-const db = createClient({ url: TURSO_URL, authToken: TURSO_TOKEN });
+// Crash-safe client creation: an empty/invalid URL must NEVER throw at
+// import time (it would kill the process before the server can bind its
+// port — the Render "Application loading" crash-loop). With a placeholder
+// host every query simply fails, which the retry loop in server.mjs
+// handles; the moment real values are set the process restarts with a
+// working client.
+const SAFE_TURSO_URL = TURSO_URL && /^https:\/\//.test(TURSO_URL)
+  ? TURSO_URL
+  : 'https://database-not-configured.invalid';
+
+const db = createClient({ url: SAFE_TURSO_URL, authToken: TURSO_TOKEN || 'not-configured' });
 
 const nowIso = () => new Date().toISOString();
 const uid = () => crypto.randomUUID();
@@ -387,6 +397,22 @@ export function createApp() {
     });
   }
 
+  // ---------------- DB readiness ----------------
+  // Data/auth routes wait for the schema init; if the database is
+  // unreachable (e.g. missing Turso env vars on Render), answer 503
+  // with a clear message instead of crashing the process.
+  // /api/health is exempt so the Render health check keeps the
+  // service live while the database connects in the background.
+  app.use('/api', (req, res, next) => {
+    if (req.path === '/health') return next();
+    initDb()
+      .then(() => next())
+      .catch(() => res.status(503).json({
+        code: 'db-unavailable',
+        message: 'The data service is starting up. Please try again in a moment.',
+      }));
+  });
+
   const setSessionCookie = (res, token, maxAgeSec = SESSION_TTL_MS / 1000) => {
     // Cross-origin (Render API + Firebase Hosting frontend) needs
     // SameSite=None + Secure so the browser keeps sending the cookie.
@@ -403,9 +429,17 @@ export function createApp() {
     try {
       const users = await db.execute('SELECT COUNT(*) AS n FROM users');
       const records = await db.execute('SELECT COUNT(*) AS n FROM records');
-      res.json({ ok: true, users: users.rows[0].n, records: records.rows[0].n, time: nowIso() });
-    } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      res.json({ ok: true, db: true, users: users.rows[0].n, records: records.rows[0].n, time: nowIso() });
+    } catch {
+      // The API process itself is up — report 200 so the host's health
+      // check keeps the service live; data routes answer 503 until the
+      // background retry loop (server.mjs) connects to the database.
+      res.status(200).json({
+        ok: true,
+        db: false,
+        time: nowIso(),
+        hint: 'API is up but the database is unreachable — set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN (Render dashboard → Environment).',
+      });
     }
   });
 
@@ -803,6 +837,11 @@ export async function initDb({ seed = true } = {}) {
     })();
   }
   return initPromise;
+}
+
+/** Let the standalone server retry a failed init (see server.mjs). */
+export function resetDbInit() {
+  initPromise = null;
 }
 
 export { db };

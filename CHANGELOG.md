@@ -1,5 +1,20 @@
 # Changelog
 
+## v3.2.1 — Backend Stability Patch (2026-12-27)
+
+The API server can no longer crash-loop on startup when the database is unreachable — the Render deploy now always comes up green.
+
+### 🖥️ Crash-loop fix on Render
+- **Boot order changed**: `server.mjs` now binds its port *first* and initializes the database in the *background*. Previously, if the Turso environment variables were missing or wrong, `await initDb()` threw before the server could listen — Render never detected an open port and restarted the service in a loop (stuck on "Application loading" forever).
+- **Health check stays green**: `/api/health` always answers 200. With the database reachable it reports `{ok:true, db:true, users, records}`; while it is not, it reports `{ok:true, db:false}` with a hint to set `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN`.
+- **Data routes degrade gracefully**: every `/api/*` route except `/api/health` answers 503 `db-unavailable` ("The data service is starting up…") while the database connects, so the public site falls back to its built-in content instead of hanging.
+- **Automatic retry**: the background init retries every 30 s, so the API recovers by itself after the Turso values are added on Render (Render redeploys the service when env vars change).
+- **Graceful SIGTERM shutdown** for clean Render redeploys.
+
+### 🔎 Verified
+- Local run against the real Turso database: `{"ok":true,"db":true,"users":6,"records":69}`.
+- Local run with the Turso variables removed: server boots, health returns `db:false` (HTTP 200), data routes return 503, process stays alive and keeps retrying.
+
 ## v3.2.0 — Real Photos Everywhere, Feedback Fix & Render Build Fix (2026-12-27)
 
 Every remaining stock (Unsplash) photo on the public site is replaced with real photos from the academy, and two deployment bugs are fixed.

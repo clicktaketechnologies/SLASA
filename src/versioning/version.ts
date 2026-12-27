@@ -16,26 +16,23 @@
 // ============================================================
 
 /** Semantic application version of the deployed frontend build. */
-export const APP_VERSION = 'v3.2.0';
+export const APP_VERSION = 'v3.2.1';
 
 /** Target database schema version. Bump when a data migration is added. */
 export const SCHEMA_VERSION = 3;
 
 /** Build/deployment tag (git tag or CI build id) recorded on publish. */
-export const GIT_BUILD_TAG = 'v3.2.0+build.2026-12-27';
+export const GIT_BUILD_TAG = 'v3.2.1+build.2026-12-27';
 
 /** Fallback notes shown in "What's New" when the registry is unreachable. */
 export const CURRENT_RELEASE_NOTES = {
-  title: 'Real Photos Everywhere — Gallery & Content Update',
+  title: 'Backend Stability Patch',
   new_features: [
-    'All stock photos replaced with real photos from the academy — teaching, one-to-one tuition, star students and community events',
-    'New one-to-one tuition photo on the About page and personalised-learning section',
-    'Community event photo added to the Parent Feedback page',
-    'Our Teachers & Staff page now shows only our real team — Zahid Qureshi, Atiq ur Rahman and Mahrukh Touqeer',
+    'Our Teachers & Staff page shows the real academy team — Zahid Qureshi, Atiq ur Rahman and Mahrukh Touqeer — with their real photos',
   ],
   bug_fixes: [
-    'Feedback wall no longer shows an error while the data service is waking up — it now falls back to the normal empty wall',
-    'Backend deploy on Render fixed: the frontend build is skipped there (it was running out of memory on free instances)',
+    'API server no longer crash-loops when the database is unreachable — it starts, reports its health and retries in the background',
+    'Data endpoints answer a clear "starting up" message while the database connects, instead of dropping requests',
   ],
 };
 
