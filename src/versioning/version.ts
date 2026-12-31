@@ -16,23 +16,24 @@
 // ============================================================
 
 /** Semantic application version of the deployed frontend build. */
-export const APP_VERSION = 'v3.10.0';
+export const APP_VERSION = 'v3.11.0';
 
 /** Target database schema version. Bump when a data migration is added. */
 export const SCHEMA_VERSION = 3;
 
 /** Build/deployment tag (git tag or CI build id) recorded on publish. */
-export const GIT_BUILD_TAG = 'v3.10.0+build.2027-01-01';
+export const GIT_BUILD_TAG = 'v3.11.0+build.2027-01-01';
 
 /** Fallback notes shown in "What's New" when the registry is unreachable. */
 export const CURRENT_RELEASE_NOTES = {
-  title: 'Feedback round 5 — homepage pricing plans & complete teacher page',
+  title: 'Admissions advisor persona — warm WhatsApp-style chat',
   new_features: [
-    'Homepage shows the tuition plans again — the Our Tuition Plans section (2h £30, 4h £50 Most Popular, 11+ 2h £40, 11+ 4h £70 a week) replaces the tutors showcase under the hero, each plan with a Book Assessment button and a link to the full pricing page',
-    'Every tutor teacher is now listed on the Meet Our Teachers page — the CMS team plus all four specialist tutors (Miss Noshaba Zulfiqar, Rafay Ahmed, Alicia White and the GCSE Chemistry & Biology specialist), de-duplicated by name',
+    'The website assistant now chats like a friendly human admissions advisor: answers directly in chat first (English, Roman Urdu or Urdu — mirroring the visitor), then adds one relevant page link at the end as a helpful extra',
+    'General questions (greetings, advice, comparing options, "kya best hai?") are answered like an experienced advisor with a confident recommendation and a natural next step',
+    'When an exact fee or date is not in the academy records, the advisor says so honestly and offers to have the admissions team confirm it — asking for the visitor\'s name and WhatsApp',
   ],
   bug_fixes: [
-    'Homepage tutor cards no longer duplicate the teacher page — tutors live on /staff, pricing lives on the homepage',
+    'Assistant greeting updated to the advisor tone; injected knowledge can no longer interfere with the prompt template even when it contains special characters',
   ],
 };
 

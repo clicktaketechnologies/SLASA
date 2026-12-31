@@ -34,7 +34,7 @@ import { api } from '../lib/api';
 const LS_KEY = 'slasa:v3.7:assistant_chat';
 
 const GREETING =
-  "Assalamu alaikum and welcome to SLASA Academy! I'm the academy's AI admissions assistant. Ask me anything about our courses, fees, timings, enrolment or location — or pick one of the questions below.";
+  "Assalamu alaikum and welcome to SLASA Academy! I'm the admissions advisor here. Ask me anything about our courses, fees, timings, enrolment or location and I'll answer straight away — or pick one of the questions below to get started.";
 
 const QUICK_PROMPTS = [
   'What courses do you offer?',

@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.11.0 — Admissions advisor persona: warm WhatsApp-style chat (2027-01-01)
+
+The AI Assistant's conversational persona is replaced with the client's new "friendly, real human admissions advisor" spec.
+
+- **Advisor persona (backend system prompt)** — the assistant now chats like an experienced admissions-team member on WhatsApp: warm, polite, clear and to the point; replies in the visitor's exact language (English, Roman Urdu or Urdu); answers the question directly in chat first using the manual training data + live website data; general questions (greeting, advice, comparisons, "kya best hai?") answered smartly like an experienced advisor. It never says "As an AI…" and never sends a link instead of an answer — the relevant page link appears only once at the end as a helpful extra (assessment, registration, courses, pricing, venue, contact).
+- **Honest fee/date fallback** — when an exact fee or date is not in the injected data, the advisor says the client's specified line ("Exact fee/date abhi mere paas update nahi hai, lekin main admissions team se confirm karwa sakta/sakti hoon" — English equivalent for English visitors) and asks for the visitor's name and WhatsApp number, or shares the contact link. Sensitive matters (refunds, complaints, safeguarding) are still passed to human staff.
+- **Grounded fallback aligned** — when no LLM provider is configured (or the provider fails), the composed kb-mode answers use the same friendly advisor wording.
+- **Advisor greeting on the widget** — the chat panel opens with "I'm the admissions advisor here… I'll answer straight away" instead of the old AI-assistant wording (the header AI badge and admin pages keep the transparency labelling).
+- **Hardening** — `buildSystemPrompt` now injects the knowledge notes and website excerpts through replacer functions, so `$`-sequences in the data can never alter the prompt template.
+
 ## v3.10.0 — Feedback round 5: homepage pricing plans & complete teacher page (2027-01-01)
 
 Follow-up to feedback deck #4, per the client's round-5 note.
