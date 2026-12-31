@@ -214,62 +214,84 @@ const Home = () => {
         </div>
       </section>
 
-      {/* 1b. OUR EXPERT TUTORS */}
+      {/* 1b. TUITION PRICING PLANS (feedback round 5 — replaces the tutors showcase) */}
       <section className="py-24 bg-gradient-to-b from-primary/5 to-white relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               className="inline-flex items-center space-x-2 bg-accent-yellow/10 text-accent-yellow px-4 py-2 rounded-full mb-6 border border-accent-yellow/20"
             >
-              <GraduationCap size={16} />
-              <span className="text-[10px] font-black uppercase tracking-[0.2em]">Meet The Team</span>
+              <Zap size={16} />
+              <span className="text-[10px] font-black uppercase tracking-[0.2em]">Pricing Plans</span>
             </motion.div>
-            <h2 className="text-4xl md:text-5xl font-black text-primary mb-6 tracking-tight">Our Expert Tutors</h2>
+            <h2 className="text-4xl md:text-5xl font-black text-primary mb-6 tracking-tight">Our Tuition Plans</h2>
             <p className="text-black/70 max-w-2xl mx-auto font-medium text-lg">
-              Qualified, DBS-checked subject specialists who live the Gold Standard — from KS1 foundations to GCSE and A Level excellence.
+              Flexible weekly group plans for every stage — with weekly feedback, school-syllabus teaching and a 10% sibling discount.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
-              { name: 'Miss Noshaba Zulfiqar', role: 'GCSE Chemistry & Biology Tutor', image: '/images/tutors/noshaba-zulfiqar.jpg' },
-              { name: 'Rafay Ahmed', role: 'GCSE Maths & Physics Tutor', image: '/images/tutors/rafay-ahmed.jpg' },
-              { name: 'Alicia White', role: 'KS1 Tutor', image: '/images/tutors/alicia-white.jpg' },
-              { name: 'Chemistry & Biology Tutor', role: 'GCSE Specialist', image: '/images/tutors/gcse-science-tutor.jpg' },
-            ].map((tutor, i) => (
+              { id: 'plan-2hr', title: '2 Hours a Week', subtitle: 'Group Lesson', price: '30', desc: 'Classes set in ability', popular: false },
+              { id: 'plan-4hr', title: '4 Hours a Week', subtitle: 'Group Lesson', price: '50', desc: 'Classes set in ability', popular: true },
+              { id: 'plan-11plus-2hr', title: '11+ 2 Hours a Week', subtitle: 'Group Lesson', price: '40', desc: 'Grammar school entrance preparation', popular: false },
+              { id: 'plan-11plus-4hr', title: '11+ 4 Hours a Week', subtitle: 'Group Lesson', price: '70', desc: 'Intensive grammar school preparation', popular: false },
+            ].map((plan, i) => (
               <motion.div
-                key={tutor.image}
+                key={plan.id}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.1 }}
                 viewport={{ once: true }}
                 whileHover={{ y: -10 }}
-                className="group bg-white rounded-[2.5rem] overflow-hidden shadow-sm border border-primary/10 hover:shadow-2xl transition-all duration-500"
+                className={`relative flex flex-col h-full rounded-[2.5rem] border p-8 shadow-sm transition-all duration-500 hover:shadow-2xl ${plan.popular ? 'bg-accent-yellow/5 border-accent-yellow ring-4 ring-primary/20' : 'bg-white border-primary/10'}`}
               >
-                <div className="relative aspect-[4/5] overflow-hidden">
-                  <img 
-                    src={tutor.image} 
-                    alt={`${tutor.name} — ${tutor.role} at SLASA Tuition Centre`} 
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-primary/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                {plan.popular && (
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-accent-yellow text-primary text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full shadow-lg whitespace-nowrap">
+                    Most Popular
+                  </div>
+                )}
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-2xl font-black text-primary tracking-tight leading-tight">{plan.title}</h3>
+                  <div className="bg-white p-2 rounded-lg shadow-sm shrink-0">
+                    <Zap size={20} className={plan.popular ? 'text-accent-yellow' : 'text-primary'} />
+                  </div>
                 </div>
-                <div className="p-6 text-center">
-                  <h3 className="text-xl font-black text-primary mb-1 tracking-tight leading-tight">{tutor.name}</h3>
-                  <p className="text-secondary font-bold text-[11px] uppercase tracking-widest">{tutor.role}</p>
+                <span className="inline-block self-start bg-secondary/10 text-secondary text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full mb-4">
+                  {plan.subtitle}
+                </span>
+                <p className="text-primary/60 text-sm font-medium leading-relaxed mb-6">{plan.desc}</p>
+
+                <div className="mb-6">
+                  <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-primary/50 mb-1">Prices start from</span>
+                  <div className="flex items-baseline space-x-1">
+                    <span className="text-5xl font-black text-primary">£{plan.price}</span>
+                    <span className="text-primary/40 font-bold text-lg">/week</span>
+                  </div>
                 </div>
+
+                <div className="space-y-3 mb-8 flex-grow">
+                  {['Weekly Feedback', 'Following school syllabus', '10% Sibling Discount'].map((feature) => (
+                    <div key={feature} className="flex items-center space-x-3 text-primary/70">
+                      <CheckCircle size={18} className="text-secondary shrink-0" />
+                      <span className="text-sm font-bold">{feature}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <Link to="/book-assessment" className="w-full py-4 rounded-2xl font-black text-center bg-primary text-white hover:opacity-90 transition-all shadow-xl shadow-black/5">
+                  Book Assessment
+                </Link>
               </motion.div>
             ))}
           </div>
 
           <div className="text-center mt-12">
-            <Link to="/staff" className="inline-flex items-center text-primary font-black hover:underline group">
-              Meet Our Entire Teaching Team <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />
+            <Link to="/pricing" className="inline-flex items-center text-primary font-black hover:underline group">
+              View All Plans &amp; One-to-One Pricing <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
         </div>

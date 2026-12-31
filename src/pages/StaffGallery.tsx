@@ -21,10 +21,18 @@ const StaffGallery = () => {
   const fallbackStaff = [
     { id: '1', name: 'Zahid Qureshi', role: 'Head of Academy', bio: 'Leads the academy and its teaching team, helping every child achieve their full potential.', image: '/images/staff/zahid-qureshi.jpg' },
     { id: '2', name: 'Atiq ur Rahman', role: 'English Tutor', bio: 'Builds students\u2019 reading, writing and exam confidence in every English lesson.', image: '/images/staff/atiq-ur-rahman.jpg' },
-    { id: '3', name: 'Mahrukh Touqeer', role: 'Urdu Language and Maths Teacher', bio: 'Teaches our Urdu and Maths programmes with patience, energy and a love of language.', image: '/images/staff/mahrukh-touqeer.jpg' },
+    { id: '3', name: 'Mahrukh Touqeer', role: 'Urdu Language and Maths Teacher', bio: 'Teaches our Urdu and Maths programmes with patience, energy and a love of language.', image: '/images/staff/mahrukh-touqeer.jpg' }
+  ];
+
+  // Round 5: ALL tutor teachers are always listed on this teacher page.
+  // These specialist tutors are merged under whatever the CMS returns
+  // (de-duplicated by name), so the complete teaching team shows here
+  // even though the CMS only manages the core staff records.
+  const specialistTutors: StaffMember[] = [
     { id: '4', name: 'Miss Noshaba Zulfiqar', role: 'GCSE Chemistry & Biology Tutor', bio: 'Specialist GCSE Chemistry and Biology tutor making science clear, accessible and exam-ready.', image: '/images/tutors/noshaba-zulfiqar.jpg' },
     { id: '5', name: 'Rafay Ahmed', role: 'GCSE Maths & Physics Tutor', bio: 'Supports GCSE students in Maths and Physics with focused, exam-driven teaching.', image: '/images/tutors/rafay-ahmed.jpg' },
-    { id: '6', name: 'Alicia White', role: 'KS1 Tutor', bio: 'Nurtures our youngest learners, building strong KS1 foundations with patience and care.', image: '/images/tutors/alicia-white.jpg' }
+    { id: '6', name: 'Alicia White', role: 'KS1 Tutor', bio: 'Nurtures our youngest learners, building strong KS1 foundations with patience and care.', image: '/images/tutors/alicia-white.jpg' },
+    { id: '7', name: 'Chemistry & Biology Tutor', role: 'GCSE Specialist', bio: 'Focused GCSE Chemistry and Biology teaching with clear explanations and exam practice.', image: '/images/tutors/gcse-science-tutor.jpg' }
   ];
 
   useEffect(() => {
@@ -36,13 +44,15 @@ const StaffGallery = () => {
         ...doc.data()
       })) as StaffMember[];
       
-      setStaff(items.length > 0 ? items : fallbackStaff);
+      const cmsNames = new Set(items.map((s) => String(s.name || '').trim().toLowerCase()));
+      const extras = specialistTutors.filter((t) => !cmsNames.has(t.name.toLowerCase()));
+      setStaff(items.length > 0 ? [...items, ...extras] : [...fallbackStaff, ...specialistTutors]);
       setLoading(false);
     }, (error) => {
       // Graceful: fall back to the real staff profiles below if the data
       // API is unreachable — never leave the page stuck on the spinner.
       console.warn('Staff list unavailable, using built-in team:', (error as Error)?.message || error);
-      setStaff(fallbackStaff);
+      setStaff([...fallbackStaff, ...specialistTutors]);
       setLoading(false);
     });
 

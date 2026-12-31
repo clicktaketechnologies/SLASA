@@ -16,25 +16,23 @@
 // ============================================================
 
 /** Semantic application version of the deployed frontend build. */
-export const APP_VERSION = 'v3.9.0';
+export const APP_VERSION = 'v3.10.0';
 
 /** Target database schema version. Bump when a data migration is added. */
 export const SCHEMA_VERSION = 3;
 
 /** Build/deployment tag (git tag or CI build id) recorded on publish. */
-export const GIT_BUILD_TAG = 'v3.9.0+build.2026-12-31';
+export const GIT_BUILD_TAG = 'v3.10.0+build.2027-01-01';
 
 /** Fallback notes shown in "What's New" when the registry is unreachable. */
 export const CURRENT_RELEASE_NOTES = {
-  title: 'Feedback round 4 — homepage & assistant refinements',
+  title: 'Feedback round 5 — homepage pricing plans & complete teacher page',
   new_features: [
-    'Homepage shows our people, not prices — the "Tuition from £15" offer banner is removed and the Our Expert Tutors showcase remains the homepage\'s featured team section',
-    'Hero photo play button moved out of the centre to the bottom-right corner of the image',
-    'The AI assistant now answers lesson-location questions with both tuition centres — New Basford (64-66 Northgate, NG7 7FY) and Sneinton Dale (67 Sneinton Dale, NG2 4LG) — and confirms online lessons run from either centre',
-    'Staff titles corrected on About and Meet the Team (and in the staff records): Atiq ur Rahman — English Tutor; Mahrukh Touqeer — Urdu Language and Maths Teacher',
+    'Homepage shows the tuition plans again — the Our Tuition Plans section (2h £30, 4h £50 Most Popular, 11+ 2h £40, 11+ 4h £70 a week) replaces the tutors showcase under the hero, each plan with a Book Assessment button and a link to the full pricing page',
+    'Every tutor teacher is now listed on the Meet Our Teachers page — the CMS team plus all four specialist tutors (Miss Noshaba Zulfiqar, Rafay Ahmed, Alicia White and the GCSE Chemistry & Biology specialist), de-duplicated by name',
   ],
   bug_fixes: [
-    'Assistant no longer replies to "face to face lesson location" with course details — a dedicated venue knowledge chunk now ranks first for location questions',
+    'Homepage tutor cards no longer duplicate the teacher page — tutors live on /staff, pricing lives on the homepage',
   ],
 };
 

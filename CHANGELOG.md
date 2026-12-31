@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.10.0 — Feedback round 5: homepage pricing plans & complete teacher page (2027-01-01)
+
+Follow-up to feedback deck #4, per the client's round-5 note.
+
+- **Homepage shows the tuition plans again** — the **Our Tuition Plans** section (2 Hours a Week £30, 4 Hours a Week £50 — Most Popular, 11+ 2 Hours £40, 11+ 4 Hours £70 a week) replaces the Our Expert Tutors showcase under the hero, mirroring the Pricing page cards with a Book Assessment button on every plan and a link through to the full pricing page for one-to-one and A Level plans.
+- **Every tutor teacher now appears on the teacher page** — Meet Our Teachers (`/staff`) always lists the CMS team records plus all four specialist tutors (Miss Noshaba Zulfiqar, Rafay Ahmed, Alicia White and the GCSE Chemistry & Biology specialist), de-duplicated by name, so the complete teaching team is on one page while the homepage carries the pricing plans.
+
 ## v3.9.0 — Feedback round 4: homepage & assistant refinements (2026-12-31)
 
 All five notes from the client's fourth feedback deck are applied.
