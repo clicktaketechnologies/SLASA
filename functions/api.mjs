@@ -706,7 +706,9 @@ async function loadSiteCache() {
 const STOPWORDS = new Set(
   ('a an the is are was were do does did done you your yours we our us i my me he she it its be been being am has have had with about from this that these those there here please ' +
     'hi hello hey salam assalam assalamo alaikum asalam aik ek and or but if then so very much many any some can could would should will shall may might must of to in on at by for ' +
-    'what which who whom how why where when want wants need needs know knows tell give get got lets let just also too really okay ok thanks thank sorry hiya')
+    'what which who whom how why where when want wants need needs know knows tell give get got lets let just also too really okay ok thanks thank sorry hiya ' +
+    'offer offers offering provide provides available availability interested looking details detail info information possible question questions help assist advice enquiry inquiry ' +
+    'kaise kaisa kaisi hai hain ho jata jati karta karti karni chahiye mujhe aap batao kya')
     .split(' ')
 );
 
@@ -737,15 +739,24 @@ function expandTerms(tokens) {
   return out;
 }
 
-function scoreChunks(chunks, terms) {
+function scoreChunks(chunks, originalTerms, expandedTerms) {
+  // Tiered weights: the visitor's own words dominate (4/2); synonym
+  // expansions (Roman Urdu, related wording) only tie-break (1/0.5)
+  // so a specific match like "GCSE" can never be drowned out by a
+  // generic word such as "classes".
   const scored = [];
   for (const c of chunks || []) {
     const body = (c.text || '').toLowerCase();
     const head = `${c.title || ''} ${c.path || ''}`.toLowerCase();
     let score = 0;
-    for (const t of terms) {
-      if (head.includes(t)) score += 2;
-      if (body.includes(t)) score += 1;
+    for (const t of originalTerms) {
+      if (head.includes(t)) score += 4;
+      if (body.includes(t)) score += 2;
+    }
+    for (const t of expandedTerms) {
+      if (originalTerms.has(t)) continue;
+      if (head.includes(t)) score += 1;
+      if (body.includes(t)) score += 0.5;
     }
     if (score > 0 && c.core) score += 0.25; // contact/fees core chunks rank slightly up
     if (score > 0) scored.push({ c, score });
@@ -758,7 +769,7 @@ const ESCALATION_RE = /\b(refund|refunds|complain|complaint|complaints|safeguard
 
 const CONTACT_BLOCK = `You can reach our admissions team directly:\n- Call ${CONTACT_FALLBACK.phone} or ${CONTACT_FALLBACK.mobile}\n- E-mail ${CONTACT_FALLBACK.email}\n- Or leave your name, course interest and contact details here and a staff member will follow up.`;
 
-function composeKbAnswer(question, scored) {
+function composeKbAnswer(question, scored, originalTerms) {
   if (ESCALATION_RE.test(question)) {
     return {
       suggestLead: true,
@@ -775,9 +786,17 @@ function composeKbAnswer(question, scored) {
   let body = top.map((m) => m.c.text.trim()).join('\n\n');
   if (body.length > 950) body = `${body.slice(0, 950).replace(/\s+\S*$/, '')}…`;
   const sourcePath = top[0].c.path || '/';
+  // Honest caveat: when content words from the question appear in none of
+  // the matched excerpts (e.g. "do you offer Japanese classes?"), say so
+  // instead of letting the visitor assume the topic is covered.
+  const combined = `${top.map((m) => `${m.c.title || ''} ${m.c.text || ''}`).join(' ')}`.toLowerCase();
+  const unmatched = [...originalTerms].filter((t) => t.length >= 4 && !combined.includes(t)).slice(0, 2);
+  const caveat = unmatched.length
+    ? `\n\nNote: I couldn't find "${unmatched.join('", "')}" in the academy's current records — the details above are what we officially publish. If you're after something specific that isn't listed, our admissions team can help (${CONTACT_FALLBACK.phone}).`
+    : '';
   return {
     suggestLead: false,
-    reply: `Here's what I can confirm from the academy's official information:\n\n${body}\n\nYou can read more at ${SITE_URL}${sourcePath === '/' ? '' : sourcePath}. Would you like help with the next step — booking a free assessment, enrolling, or details about a specific course?`,
+    reply: `Here's what I can confirm from the academy's official information:\n\n${body}\n\nYou can read more at ${SITE_URL}${sourcePath === '/' ? '' : sourcePath}.${caveat} Would you like help with the next step — booking a free assessment, enrolling, or details about a specific course?`,
   };
 }
 
@@ -1310,8 +1329,9 @@ export function createApp() {
 
       const question = history[history.length - 1].content;
       const recentUserText = history.filter((m) => m.role === 'user').slice(-3).map((m) => m.content).join(' ');
-      const terms = expandTerms(tokenize(recentUserText));
-      const scored = scoreChunks(cache && cache.chunks, terms);
+      const originalTerms = new Set(tokenize(recentUserText));
+      const expandedTerms = expandTerms([...originalTerms]);
+      const scored = scoreChunks(cache && cache.chunks, originalTerms, expandedTerms);
       const picked = scored.slice(0, CHAT_MAX_CHUNKS);
       const seenPaths = new Set(picked.map((p) => p.c.text));
       const corePinned = (cache && cache.chunks ? cache.chunks.filter((c) => c.core) : []).slice(0, CHAT_CORE_CHUNKS);
@@ -1333,7 +1353,7 @@ export function createApp() {
         }
       }
       if (!reply) {
-        const kb = composeKbAnswer(question, picked);
+        const kb = composeKbAnswer(question, picked, originalTerms);
         reply = kb.reply;
         suggestLead = kb.suggestLead;
         mode = 'kb';
