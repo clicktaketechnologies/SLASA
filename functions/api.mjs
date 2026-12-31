@@ -542,6 +542,12 @@ const CONTACT_FALLBACK = {
 };
 
 // ---------------- website content sync ----------------
+// Lesson locations — dictated wording from the client's feedback
+// deck #4 (v3.9): two tuition centres + online lessons. These are
+// the official face-to-face/online venue facts for the assistant.
+const BASFORD_ADDRESS = '64-66 Northgate, New Basford, Nottingham NG7 7FY';
+const SNEINTON_ADDRESS = '67 Sneinton Dale, Nottingham NG2 4LG';
+
 function stripMarkdown(md) {
   return String(md || '')
     .replace(/```[\s\S]*?```/g, ' ')
@@ -622,9 +628,14 @@ async function syncSiteCache() {
   const phone = s.phone || CONTACT_FALLBACK.phone;
   const mobile = s.mobile || CONTACT_FALLBACK.mobile;
   const email = s.supportEmail || CONTACT_FALLBACK.email;
-  const address = s.address || CONTACT_FALLBACK.address;
-  const contactText = `SLASA Academy (SLASA UK) — official contact details. Phone: ${phone}. Mobile: ${mobile}. WhatsApp: +${String(s.whatsapp || '447968046444').replace(/^\+/, '')}. E-mail: ${email}. Address: ${address}. Website: ${SITE_URL}. Every new student starts with a free, no-obligation assessment with a qualified teacher — book at ${SITE_URL}/book-assessment or register online at ${SITE_URL}/registration. The academy is an Ofsted-registered English, Maths and Science tuition centre in Nottingham, established 2007, teaching KS1 to A Level.`;
+  const contactText = `SLASA Academy (SLASA UK) — official contact details and lesson locations. Phone: ${phone}. Mobile: ${mobile}. WhatsApp: +${String(s.whatsapp || '447968046444').replace(/^\+/, '')}. E-mail: ${email}. Addresses: New Basford — ${BASFORD_ADDRESS}; Sneinton Dale — ${SNEINTON_ADDRESS}. Face-to-face lessons are held at both tuition centres. Website: ${SITE_URL}. Every new student starts with a free, no-obligation assessment with a qualified teacher — book at ${SITE_URL}/book-assessment or register online at ${SITE_URL}/registration. The academy is an Ofsted-registered English, Maths and Science tuition centre in Nottingham, established 2007, teaching KS1 to A Level.`;
   addChunk('/', 'Contact & enrolment — official details', contactText, true);
+
+  // 1b. lesson locations (venue) — dedicated core chunk so any
+  // "face to face lesson location / where are lessons held" question
+  // is answered with both centres and the online arrangement.
+  const locationText = `SLASA Academy (SLASA UK) — lesson locations, tuition centre addresses and venue information for face-to-face and online lessons. New Basford address: ${BASFORD_ADDRESS}. Sneinton Dale address: ${SNEINTON_ADDRESS}. Online address: online lessons take place from any of the above addresses — students join the same live lessons from home, taught by tutors based at the academy centres. In-person (face to face) lessons are held at both centres; the main office and reception are at the New Basford centre. Please call ${phone} before visiting so a staff member can welcome you.`;
+  addChunk('/venue', 'Lesson locations — tuition centre addresses', locationText, true);
 
   // 2. courses
   const courses = await safeList('courses');
@@ -716,7 +727,7 @@ const SYNONYM_GROUPS = {
   fees: ['fee', 'fees', 'price', 'prices', 'pricing', 'cost', 'costs', 'costs', 'charge', 'charges', 'rate', 'rates', 'monthly', 'hourly', 'kitna', 'kitni', 'kitne', 'paisa', 'paise', 'payment', 'payments'],
   enrol: ['enrol', 'enroll', 'enrolment', 'enrollment', 'register', 'registration', 'join', 'admission', 'admissions', 'apply', 'seat', 'seat', 'place', 'dakhila'],
   timetable: ['time', 'times', 'timings', 'timing', 'schedule', 'schedules', 'hours', 'opening', 'open', 'opens', 'close', 'closes', 'kab', 'day', 'days', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'weekend'],
-  location: ['where', 'location', 'located', 'address', 'venue', 'based', 'situated', 'kahan', 'nottingham', 'basford', 'map', 'directions', 'parking'],
+  location: ['where', 'location', 'located', 'address', 'addresses', 'venue', 'venues', 'based', 'situated', 'kahan', 'nottingham', 'basford', 'sneinton', 'map', 'directions', 'parking', 'face', 'person', 'onsite', 'on site', 'premises', 'campus', 'branch', 'centre', 'centers', 'visit', 'visiting', 'come', 'coming', 'travel', 'in person'],
   contact: ['contact', 'phone', 'number', 'call', 'email', 'mail', 'whatsapp', 'reach', 'message'],
   tutors: ['tutor', 'tutors', 'teacher', 'teachers', 'staff', 'team', 'kaun', 'teach', 'teaches', 'teaching', 'dbs', 'qualified', 'experienced'],
   courses: ['course', 'courses', 'subject', 'subjects', 'class', 'classes', 'programme', 'program', 'levels', 'level', 'gcse', 'ks1', 'ks2', 'ks3', '11', 'sats', 'alevel', 'urdu', 'maths', 'math', 'english', 'science', 'physics', 'chemistry', 'biology', 'retake', 'retakes'],

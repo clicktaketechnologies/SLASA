@@ -197,9 +197,14 @@ const Home = () => {
                   referrerPolicy="no-referrer"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent"></div>
-                <Link to="/book-assessment" className="absolute inset-0 flex items-center justify-center group" aria-label="Book a free assessment">
-                  <div className="w-20 h-20 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30 group-hover:scale-110 transition-transform">
-                    <PlayCircle size={48} className="text-white fill-white/20" />
+                <Link
+                  to="/book-assessment"
+                  className="absolute bottom-4 right-4 md:bottom-5 md:right-5 flex items-center justify-center group"
+                  aria-label="Book a free assessment"
+                  title="Book a free assessment"
+                >
+                  <div className="w-14 h-14 md:w-16 md:h-16 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30 group-hover:scale-110 transition-transform">
+                    <PlayCircle size={36} className="text-white fill-white/20" />
                   </div>
                 </Link>
               </div>
@@ -744,34 +749,6 @@ const Home = () => {
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* 5. PRICING / OFFER SECTION */}
-      <section className="py-24 bg-primary/5 px-4">
-        <div className="max-w-5xl mx-auto bg-primary rounded-[4rem] p-12 md:p-20 text-center relative overflow-hidden shadow-2xl shadow-primary/20">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl"></div>
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-secondary/10 rounded-full -ml-32 -mb-32 blur-3xl"></div>
-          
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="relative z-10"
-          >
-            <span className="bg-secondary text-white px-6 py-2 rounded-full text-sm font-black uppercase tracking-widest mb-8 inline-block">
-              Limited Time Offer
-            </span>
-            <h2 className="text-4xl md:text-6xl font-black text-white mb-6">
-              Tuition from <span className="text-secondary font-black">£15</span> per session
-            </h2>
-            <p className="text-xl text-white/80 mb-10 max-w-2xl mx-auto font-medium">
-              Premium education shouldn't be a luxury. Start your child's journey today with our affordable, high-impact tuition.
-            </p>
-            <Link to="/book-assessment" className="btn-secondary bg-white text-primary hover:bg-white/90 text-xl px-12 py-6">
-              Book Free Assessment
-            </Link>
-          </motion.div>
         </div>
       </section>
 

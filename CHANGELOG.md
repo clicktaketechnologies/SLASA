@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.9.0 — Feedback round 4: homepage & assistant refinements (2026-12-31)
+
+All five notes from the client's fourth feedback deck are applied.
+
+- **Homepage shows people, not prices** — the "Limited Time Offer — Tuition from £15 per session" banner is removed from the home page; the **Our Expert Tutors** showcase (directly under the hero) remains the homepage's featured team content, exactly as pictured in the feedback deck. The full fees & plans table stays available on the Pricing page (navbar → PRICING).
+- **Hero play button to the corner** — the round play/booking button on the hero group-photo card moved out of the centre of the image to the **bottom-right corner** (smaller 56–64 px circle, keeps the glassy blur), as requested.
+- **AI lesson-location answers rewritten** — the assistant's knowledge now carries the client's dictated venue facts: **New Basford address: 64-66 Northgate, New Basford, Nottingham NG7 7FY**; **Sneinton Dale address: 67 Sneinton Dale, Nottingham NG2 4LG**; **Online: online lessons take place from any of the above addresses**. A dedicated "Lesson locations" core chunk is always pinned into the assistant's context, the location synonym group is expanded (face-to-face, in person, Sneinton, centre, visit…), and the CMS `site_settings.address` is aligned to the dictated wording. "Face to face lesson location" now answers with both centres + online arrangement instead of course details.
+- **Staff titles corrected** (feedback deck page 5) — on About, Meet the Team (CMS records + frontend fallbacks) and in the assistant's tutor knowledge: **Atiq ur Rahman → English Tutor** and **Mahrukh Touqeer → Urdu Language and Maths Teacher** (previously "Lead English Tutor" / "Urdu & Maths Language Head"); bios reworded to match the teaching (not head-of) role.
+
 ## v3.8.0 — AI Assistant joins the team page (2026-12-31)
 
 The AI Admissions & Student Support Assistant introduced in v3.7.0 is now presented as the academy's newest staff member on the About page.

@@ -16,22 +16,26 @@
 // ============================================================
 
 /** Semantic application version of the deployed frontend build. */
-export const APP_VERSION = 'v3.8.0';
+export const APP_VERSION = 'v3.9.0';
 
 /** Target database schema version. Bump when a data migration is added. */
 export const SCHEMA_VERSION = 3;
 
 /** Build/deployment tag (git tag or CI build id) recorded on publish. */
-export const GIT_BUILD_TAG = 'v3.8.0+build.2026-12-31';
+export const GIT_BUILD_TAG = 'v3.9.0+build.2026-12-31';
 
 /** Fallback notes shown in "What's New" when the registry is unreachable. */
 export const CURRENT_RELEASE_NOTES = {
-  title: 'AI Assistant joins the team page',
+  title: 'Feedback round 4 — homepage & assistant refinements',
   new_features: [
-    'The AI Admissions & Student Support Assistant (introduced in v3.7.0) now has its own card on the About page — presented as the academy\'s newest staff member with role, languages (English, Roman Urdu, Urdu) and 24/7 availability',
-    'One-click "Ask the Assistant" button on the About page opens the chat panel from anywhere (new slasa:open-assistant window event any page element can dispatch)',
+    'Homepage shows our people, not prices — the "Tuition from £15" offer banner is removed and the Our Expert Tutors showcase remains the homepage\'s featured team section',
+    'Hero photo play button moved out of the centre to the bottom-right corner of the image',
+    'The AI assistant now answers lesson-location questions with both tuition centres — New Basford (64-66 Northgate, NG7 7FY) and Sneinton Dale (67 Sneinton Dale, NG2 4LG) — and confirms online lessons run from either centre',
+    'Staff titles corrected on About and Meet the Team (and in the staff records): Atiq ur Rahman — English Tutor; Mahrukh Touqeer — Urdu Language and Maths Teacher',
   ],
-  bug_fixes: [],
+  bug_fixes: [
+    'Assistant no longer replies to "face to face lesson location" with course details — a dedicated venue knowledge chunk now ranks first for location questions',
+  ],
 };
 
 // ---------------- types: release registry ----------------

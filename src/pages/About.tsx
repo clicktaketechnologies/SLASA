@@ -6,8 +6,8 @@ import { Link } from 'react-router-dom';
 const About = () => {
   const team = [
     { name: 'Zahid Qureshi', role: 'Head of Academy', bio: 'Leads the academy and its teaching team, helping every child achieve their full potential.', image: '/images/staff/zahid-qureshi.jpg' },
-    { name: 'Atiq ur Rahman', role: 'Lead English Tutor', bio: 'Heads our English teaching, building students\u2019 reading, writing and exam confidence.', image: '/images/staff/atiq-ur-rahman.jpg' },
-    { name: 'Mahrukh Touqeer', role: 'Urdu & Maths Language Head', bio: 'Leads our Urdu and Maths programmes with patience, energy and a love of language.', image: '/images/staff/mahrukh-touqeer.jpg' }
+    { name: 'Atiq ur Rahman', role: 'English Tutor', bio: 'Builds students\u2019 reading, writing and exam confidence in every English lesson.', image: '/images/staff/atiq-ur-rahman.jpg' },
+    { name: 'Mahrukh Touqeer', role: 'Urdu Language and Maths Teacher', bio: 'Teaches our Urdu and Maths programmes with patience, energy and a love of language.', image: '/images/staff/mahrukh-touqeer.jpg' }
   ];
 
   const galleryItems = [
