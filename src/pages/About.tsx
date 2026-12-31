@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Target, Users, Award, BookOpen, CheckCircle, ArrowRight, GraduationCap, Camera, Image as ImageIcon } from 'lucide-react';
+import { Target, Users, Award, BookOpen, CheckCircle, ArrowRight, GraduationCap, Camera, Image as ImageIcon, Bot, MessageCircle, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const About = () => {
@@ -122,6 +122,45 @@ const About = () => {
                 <p className="text-primary font-bold text-sm uppercase tracking-wider">{member.role}</p>
               </div>
             ))}
+          </div>
+
+          {/* AI Assistant — the academy's newest (digital) team member */}
+          <div className="mt-14 relative overflow-hidden rounded-[2.5rem] border border-primary/15 bg-gradient-to-br from-primary/5 via-white to-secondary/10 shadow-sm p-8 md:p-10">
+            <div className="absolute -top-16 -right-16 w-56 h-56 bg-secondary rounded-full blur-[90px] opacity-15 pointer-events-none"></div>
+            <div className="relative flex flex-col md:flex-row items-center gap-6 md:gap-8 text-center md:text-left">
+              <div className="relative shrink-0">
+                <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg shadow-primary/20">
+                  <Bot size={44} className="text-white" />
+                </div>
+                <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-accent-yellow text-primary text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded-full whitespace-nowrap shadow">
+                  24/7 Online
+                </span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className="inline-flex items-center gap-1.5 bg-primary/5 text-primary border border-primary/10 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.15em] mb-3">
+                  <Sparkles size={12} className="text-secondary" /> New — Digital Team Member
+                </span>
+                <h4 className="text-xl font-bold mb-1">SLASA AI Assistant</h4>
+                <p className="text-primary font-bold text-sm uppercase tracking-wider mb-3">AI Admissions &amp; Student Support Assistant</p>
+                <p className="text-black text-sm leading-relaxed max-w-2xl">
+                  Always on duty to welcome every visitor. The assistant answers questions about courses, admissions, schedules, fees and academy policies in clear, polite language — grounded in the academy's official records, and anything sensitive is passed straight to our human staff.
+                </p>
+                <div className="flex flex-wrap justify-center md:justify-start gap-2 mt-4">
+                  {['English', 'Roman Urdu', 'Urdu'].map((lang) => (
+                    <span key={lang} className="bg-white border border-primary/10 text-slate-600 rounded-full px-3 py-1 text-[11px] font-bold">
+                      Speaks {lang}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <button
+                onClick={() => window.dispatchEvent(new CustomEvent('slasa:open-assistant'))}
+                className="shrink-0 inline-flex items-center gap-2 bg-primary text-white px-7 py-4 rounded-full font-bold text-sm shadow-lg shadow-primary/20 hover:bg-primary/90 hover:scale-[1.03] transition-all"
+              >
+                <MessageCircle size={18} />
+                Ask the Assistant
+              </button>
+            </div>
           </div>
         </div>
       </section>

@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.8.0 — AI Assistant joins the team page (2026-12-31)
+
+The AI Admissions & Student Support Assistant introduced in v3.7.0 is now presented as the academy's newest staff member on the About page.
+
+- **New "digital team member" card on About** — directly below *Meet Our Leadership*, a dedicated card introduces the **SLASA AI Assistant** (AI Admissions & Student Support Assistant): bot avatar with a 24/7 Online badge, the languages it speaks (English, Roman Urdu, Urdu) and a short description of its grounded, polite approach — official academy records first, sensitive matters passed to human staff. The card reuses the site's design language (gold-on-cream palette, rounded cards, soft gradient glow).
+- **One-click "Ask the Assistant"** — the card's button opens the floating chat panel from anywhere on the page via a new `slasa:open-assistant` window event that the assistant widget listens for; any other page element can dispatch the same event in future releases.
+
 ## v3.7.0 — AI Admissions & Student Support Assistant (2026-12-31)
 
 A new "staff member" joins the website: an AI assistant that helps visitors, prospective students and parents with courses, admissions, schedules, fees, policies and general academy inquiries — on every public page, in English, Roman Urdu or Urdu.

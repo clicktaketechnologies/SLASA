@@ -16,26 +16,22 @@
 // ============================================================
 
 /** Semantic application version of the deployed frontend build. */
-export const APP_VERSION = 'v3.7.0';
+export const APP_VERSION = 'v3.8.0';
 
 /** Target database schema version. Bump when a data migration is added. */
 export const SCHEMA_VERSION = 3;
 
 /** Build/deployment tag (git tag or CI build id) recorded on publish. */
-export const GIT_BUILD_TAG = 'v3.7.0+build.2026-12-31';
+export const GIT_BUILD_TAG = 'v3.8.0+build.2026-12-31';
 
 /** Fallback notes shown in "What's New" when the registry is unreachable. */
 export const CURRENT_RELEASE_NOTES = {
-  title: 'AI Admissions & Student Support Assistant',
+  title: 'AI Assistant joins the team page',
   new_features: [
-    'A new AI assistant now answers visitor questions on every public page — courses, admissions, schedules, fees, policies and general inquiries, in English, Roman Urdu or Urdu',
-    'Answers are grounded in the live website content (courses, FAQs, tutors, pages, news) plus admin "custom trained knowledge" notes — never invented facts',
-    'New "AI Assistant" admin page: knowledge sync, custom training notes (effective date / scope / instruction) and recent visitor questions',
-    'Automatic lead capture — when the assistant cannot confirm a detail (or for billing/complaints) it collects the visitor\'s contact details straight into the Leads module',
+    'The AI Admissions & Student Support Assistant (introduced in v3.7.0) now has its own card on the About page — presented as the academy\'s newest staff member with role, languages (English, Roman Urdu, Urdu) and 24/7 availability',
+    'One-click "Ask the Assistant" button on the About page opens the chat panel from anywhere (new slasa:open-assistant window event any page element can dispatch)',
   ],
-  bug_fixes: [
-    'Assistant escalates billing, refunds and safeguarding questions to human staff instead of committing to an answer',
-  ],
+  bug_fixes: [],
 };
 
 // ---------------- types: release registry ----------------

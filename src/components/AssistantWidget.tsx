@@ -126,6 +126,14 @@ const AssistantWidget: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // Any page element can summon the assistant via
+  // window.dispatchEvent(new CustomEvent('slasa:open-assistant')).
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener('slasa:open-assistant', onOpen);
+    return () => window.removeEventListener('slasa:open-assistant', onOpen);
+  }, []);
+
   const send = useCallback(
     async (text: string) => {
       const question = text.trim();
