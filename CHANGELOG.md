@@ -1,5 +1,16 @@
 # Changelog
 
+## v3.7.0 — AI Admissions & Student Support Assistant (2026-12-31)
+
+A new "staff member" joins the website: an AI assistant that helps visitors, prospective students and parents with courses, admissions, schedules, fees, policies and general academy inquiries — on every public page, in English, Roman Urdu or Urdu.
+
+- **Assistant widget on the public site** — a floating "Ask SLASA AI" button (above the WhatsApp button) opens a chat panel with quick questions (courses, fees, enrolment, location), typing indicator, markdown answers and a conversation that survives page reloads (localStorage). Works on desktop and mobile; hidden on admin routes.
+- **Grounded answers, strict source priority** — the backend (`POST /api/chat`) injects the official assistant system prompt with runtime data: custom trained knowledge notes (highest priority, newest `effective_date` wins) and live website excerpts pulled from the same CMS collections the site renders (`courses`, `faqs`, `staff`, `pages`, `testimonials`, `news`, `settings`) into a knowledge cache that auto-refreshes every 6 hours (or on demand). When neither source knows the answer, the assistant says so instead of inventing fees, dates, staff names or guarantees — and guides visitors to the official contact channels.
+- **Two response modes** — with an LLM key (`ZAI_API_KEY`, `OPENAI_API_KEY` or `OPENROUTER_API_KEY` on the Render service) the assistant replies conversationally via that model; without a key it composes answers directly from the best-matching website excerpts (keyword scoring with Roman-Urdu synonym support), so the feature is fully functional out of the box. Admins see the active mode on the new **AI Assistant** page.
+- **Admin "AI Assistant" page** (`/admin/assistant`, System section) — sync status and one-click "Sync Website Knowledge", the custom training note editor (effective date / scope / instruction), a breakdown of knowledge sources, and the last 50 visitor questions with mode badges.
+- **Lead capture** — when the assistant can't confirm a detail, or the visitor asks about billing/refunds/complaints/safeguarding, it escalates to human staff and offers a small contact form; submissions flow into the existing public `leads` collection (tagged `source: ai-assistant`) and appear in the **Leads** module for the admissions team.
+- **Guardrails** — answers mirror the visitor's language; internal prompts, endpoints and raw records are never exposed; per-IP rate limiting (20 messages / 5 min); message sizes and history length are capped; the LLM (if configured) falls back to grounded website answers on any provider error.
+
 ## v3.6.0 — Our Expert Tutors: Homepage Team Showcase (2026-12-31)
 
 The home page now opens on the academy's real people: the awards-ceremony group photo leads the hero, and a new "Our Expert Tutors" section introduces the GCSE/KS1 tutoring team.

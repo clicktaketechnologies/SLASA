@@ -50,6 +50,8 @@ const AdminFeedback = lazy(() => import('./admin/Feedback'));
 const AdminUsers = lazy(() => import('./admin/Users'));
 const AdminSettings = lazy(() => import('./admin/Settings'));
 const AdminVersions = lazy(() => import('./admin/Versions'));
+const AdminAIAssistant = lazy(() => import('./admin/AIAssistant'));
+const AssistantWidget = lazy(() => import('./components/AssistantWidget'));
 const TeacherPortal = lazy(() => import('./admin/TeacherPortal'));
 const StudentPortal = lazy(() => import('./admin/StudentPortal'));
 const ParentPortal = lazy(() => import('./admin/ParentPortal'));
@@ -194,6 +196,7 @@ const AppContent = () => {
               <Route path="courses" element={<GuardedPage roles={ADMIN_ROLES} component={AdminCourses} />} />
               <Route path="cms" element={<GuardedPage roles={ADMIN_ROLES} component={AdminCMS} />} />
               <Route path="feedback" element={<GuardedPage roles={STAFF_ROLES} component={AdminFeedback} />} />
+              <Route path="assistant" element={<GuardedPage roles={ADMIN_ROLES} component={AdminAIAssistant} />} />
               <Route path="users" element={<GuardedPage roles={ADMIN_ROLES} component={AdminUsers} />} />
               <Route path="settings" element={<GuardedPage roles={ADMIN_ROLES} component={AdminSettings} />} />
               <Route path="versions" element={<GuardedPage roles={ADMIN_ROLES} component={AdminVersions} />} />
@@ -226,6 +229,13 @@ const AppContent = () => {
       {!isAdminRoute && <Footer />}
 
       {!isAdminRoute && <WhatsAppButton />}
+
+      {/* SLASA Assistant — AI admissions & student support chatbot (v3.7) */}
+      {!isAdminRoute && (
+        <Suspense fallback={null}>
+          <AssistantWidget />
+        </Suspense>
+      )}
 
       {/* Sticky Enroll Button for Mobile */}
       {!isAdminRoute && (

@@ -16,24 +16,25 @@
 // ============================================================
 
 /** Semantic application version of the deployed frontend build. */
-export const APP_VERSION = 'v3.6.0';
+export const APP_VERSION = 'v3.7.0';
 
 /** Target database schema version. Bump when a data migration is added. */
 export const SCHEMA_VERSION = 3;
 
 /** Build/deployment tag (git tag or CI build id) recorded on publish. */
-export const GIT_BUILD_TAG = 'v3.6.0+build.2026-12-31';
+export const GIT_BUILD_TAG = 'v3.7.0+build.2026-12-31';
 
 /** Fallback notes shown in "What's New" when the registry is unreachable. */
 export const CURRENT_RELEASE_NOTES = {
-  title: 'Our Expert Tutors — Homepage Team Showcase',
+  title: 'AI Admissions & Student Support Assistant',
   new_features: [
-    'New “Our Expert Tutors” section at the top of the home page — Miss Noshaba Zulfiqar (GCSE Chemistry & Biology), Rafay Ahmed (GCSE Maths & Physics), Alicia White (KS1) and our GCSE Science specialist, photographed at the SLASA Tuition Centre',
-    'The home page hero now opens on our real team — the Learning & Skills Academy awards-ceremony group photo with our medal-winning students and the Lord Mayor',
-    'Meet the Team page gains the three new GCSE/KS1 tutors in its fallback gallery',
+    'A new AI assistant now answers visitor questions on every public page — courses, admissions, schedules, fees, policies and general inquiries, in English, Roman Urdu or Urdu',
+    'Answers are grounded in the live website content (courses, FAQs, tutors, pages, news) plus admin "custom trained knowledge" notes — never invented facts',
+    'New "AI Assistant" admin page: knowledge sync, custom training notes (effective date / scope / instruction) and recent visitor questions',
+    'Automatic lead capture — when the assistant cannot confirm a detail (or for billing/complaints) it collects the visitor\'s contact details straight into the Leads module',
   ],
   bug_fixes: [
-    'Hero photo is framed 4:3 so every person in the group picture stays fully visible on any screen size',
+    'Assistant escalates billing, refunds and safeguarding questions to human staff instead of committing to an answer',
   ],
 };
 

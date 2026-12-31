@@ -24,6 +24,7 @@ import {
   LibraryBig,
   Globe,
   Eye,
+  Bot,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Loading } from './ui';
@@ -93,6 +94,7 @@ const AdminLayout: React.FC = () => {
         items: [
           { title: 'Courses CMS', icon: BookOpen, path: '/admin/courses' },
           { title: 'Content CMS', icon: FileText, path: '/admin/cms' },
+          { title: 'AI Assistant', icon: Bot, path: '/admin/assistant' },
           { title: 'Users & Roles', icon: UserCog, path: '/admin/users' },
           { title: 'Versions & Releases', icon: GitBranch, path: '/admin/versions' },
           { title: 'Settings', icon: Settings, path: '/admin/settings' },
