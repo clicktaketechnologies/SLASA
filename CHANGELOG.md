@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.11.1 — Advisor tone for the grounded answers (kb mode) (2027-01-01)
+
+Follow-up to v3.11.0: production currently answers through the grounded composer (no LLM key on the Render service yet), so the advisor spec is now enforced in kb mode as well.
+
+- **Language mirroring in grounded answers** — Roman Urdu questions now get Roman Urdu framing: "Zaroor — yeh rahi academy ki official maloomat se confirm tafseel…", the honest fallback in the client's words ("Exact tafseel abhi mere paas update nahi hai, lekin main admissions team se confirm karwa sakta/sakti hoon…") and Roman Urdu contact guidance; English visitors keep the English framing.
+- **One-link rule enforced** — page URLs carried inside the knowledge excerpts are stripped from the composed answer, so a grounded reply contains exactly one academy link (the "Apply / full details:" line at the end).
+- **Admin tip** — to switch the assistant to full conversational mode (the v3.11.0 advisor persona), add `ZAI_API_KEY` (or `OPENAI_API_KEY` / `OPENROUTER_API_KEY`) to the Render service environment; no code change needed — the backend picks the provider up on the next deploy.
+
 ## v3.11.0 — Admissions advisor persona: warm WhatsApp-style chat (2027-01-01)
 
 The AI Assistant's conversational persona is replaced with the client's new "friendly, real human admissions advisor" spec.

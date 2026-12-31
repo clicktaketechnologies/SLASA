@@ -763,34 +763,77 @@ const ESCALATION_RE = /\b(refund|refunds|complain|complaint|complaints|safeguard
 
 const CONTACT_BLOCK = `You can reach our admissions team directly:\n- Call ${CONTACT_FALLBACK.phone} or ${CONTACT_FALLBACK.mobile}\n- E-mail ${CONTACT_FALLBACK.email}\n- Or leave your name, course interest and contact details here and a staff member will follow up.`;
 
+const CONTACT_BLOCK_RU = `Aap hamari admissions team se directly rabta kar sakte hain:\n- Call ${CONTACT_FALLBACK.phone} ya ${CONTACT_FALLBACK.mobile}\n- E-mail ${CONTACT_FALLBACK.email}\n- Ya apna naam, course aur contact yahan share kar dein — khud follow-up karenge.`;
+
+// Roman Urdu detection (kb mode): the grounded composer mirrors the
+// visitor's language even when no LLM provider is configured.
+const ROMAN_URDU_WORDS = new Set(('hai hain kya kitna kitni kitne kab kahan kaise karna karni karein karwa sakte sakta sakti chahiye mujhe aap aapka aapki mera meri hum hamara hamari nahi nhi bilkul zaroor shukriya beti beta bacha bache bhai behn saal liye wala wali pata batayein batao hoti hota raha').split(' '));
+const ROMAN_URDU_RE = new RegExp(`\\b(?:${[...ROMAN_URDU_WORDS].join('|')})\\b`, 'gi');
+function isRomanUrdu(text) {
+  return (String(text || '').match(ROMAN_URDU_RE) || []).length >= 2;
+}
+
 function composeKbAnswer(question, scored, originalTerms) {
+  const ru = isRomanUrdu(question);
   if (ESCALATION_RE.test(question)) {
     return {
       suggestLead: true,
-      reply: `That's really important — our staff handle these matters personally, so let me pass this to them for you.\n\n${CONTACT_BLOCK}\n\nShare your name and contact here and the team will get back to you.`,
+      reply: ru
+        ? `Yeh bohat ahem baat hai — humari staff yeh matters khud handle karti hain, main aapki details un tak pohancha deta/deti hoon.\n\n${CONTACT_BLOCK_RU}\n\nApna naam aur contact yahan share karein — team aap se khud rabta karegi.`
+        : `That's really important — our staff handle these matters personally, so let me pass this to them for you.\n\n${CONTACT_BLOCK}\n\nShare your name and contact here and the team will get back to you.`,
     };
   }
   if (!scored.length) {
     return {
       suggestLead: true,
-      reply: `I don't have that exact detail confirmed in the academy's current records, and I'd rather not guess — but our admissions team can confirm it for you.\n\n${CONTACT_BLOCK}\n\nMeanwhile, is there anything else about our courses, fees, timings or admissions I can help with?`,
+      reply: ru
+        ? `Exact tafseel abhi mere paas update nahi hai, lekin main admissions team se confirm karwa sakta/sakti hoon — aap apna naam aur WhatsApp number share karein, ya neeche diye gaye numbers par rabta karein.\n\n${CONTACT_BLOCK_RU}\n\nIske ilawa courses, fees, timings ya admissions ke baare mein aur kuch poochna chahte hain?`
+        : `I don't have that exact detail confirmed in the academy's current records, and I'd rather not guess — but our admissions team can confirm it for you.\n\n${CONTACT_BLOCK}\n\nMeanwhile, is there anything else about our courses, fees, timings or admissions I can help with?`,
     };
   }
   const top = scored.slice(0, 2);
   let body = top.map((m) => m.c.text.trim()).join('\n\n');
+  // One-link rule: the excerpts carry their own page URLs — strip them so
+  // the reply carries exactly ONE academy link (the advisor line below).
+  body = body
+    .replace(/\s*\((?:https:\/\/slasa-uk\.web\.app)[^)]*\)/g, '')
+    .replace(/https:\/\/slasa-uk\.web\.app(?:\/[^\s().]*)?\.?/g, '')
+    .replace(/\bWebsite:\s*(?=[A-Z])/g, '')
+    .replace(/\s+\./g, '.')
+    .replace(/\.{2,}/g, '.')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
   if (body.length > 950) body = `${body.slice(0, 950).replace(/\s+\S*$/, '')}…`;
   const sourcePath = top[0].c.path || '/';
   // Honest caveat: when content words from the question appear in none of
-  // the matched excerpts (e.g. "do you offer Japanese classes?"), say so
-  // instead of letting the visitor assume the topic is covered.
-  const combined = `${top.map((m) => `${m.c.title || ''} ${m.c.text || ''}`).join(' ')}`.toLowerCase();
-  const unmatched = [...originalTerms].filter((t) => t.length >= 4 && !combined.includes(t)).slice(0, 2);
+  // the scored excerpts (e.g. "do you offer Japanese classes?"), say so
+  // instead of letting the visitor assume the topic is covered. Scans the
+  // top 6 matches (not just the 2 shown) so a key word like "admission"
+  // is not flagged just because it sat in a lower-ranked excerpt.
+  const combined = `${scored.slice(0, 6).map((m) => `${m.c.title || ''} ${m.c.text || ''}`).join(' ')}`.toLowerCase();
+  // A term counts as "found" when it — or any synonym from its group
+  // (enrol/fees/timetable/…) — appears in the scored excerpts, so a
+  // question about "admission" is not flagged while the records talk
+  // about registration/enrolment.
+  const foundInRecords = (t) => {
+    if (combined.includes(t)) return true;
+    for (const alts of Object.values(SYNONYM_GROUPS)) {
+      if (!alts.includes(t)) continue;
+      if (alts.some((a) => combined.includes(a))) return true;
+    }
+    return false;
+  };
+  const unmatched = [...originalTerms].filter((t) => t.length >= 4 && !ROMAN_URDU_WORDS.has(t.toLowerCase()) && !foundInRecords(t)).slice(0, 2);
   const caveat = unmatched.length
-    ? `\n\nOne thing — I couldn't find "${unmatched.join('", "')}" in the academy's current records, and the details above are what we officially publish. If you're after something specific that isn't listed, our admissions team can help (${CONTACT_FALLBACK.phone}).`
+    ? (ru
+      ? `\n\nAik baat — "${unmatched.join('", "')}" academy ke current records mein nahi mila; ooper di gayi maloomat wohi hai jo hum officially publish karte hain. Kisi khaas cheez ke liye hamari admissions team madad karegi (${CONTACT_FALLBACK.phone}).`
+      : `\n\nOne thing — I couldn't find "${unmatched.join('", "')}" in the academy's current records, and the details above are what we officially publish. If you're after something specific that isn't listed, our admissions team can help (${CONTACT_FALLBACK.phone}).`)
     : '';
   return {
     suggestLead: false,
-    reply: `Happy to help — here's what I can confirm from the academy's official information:\n\n${body}\n\nApply / full details: ${SITE_URL}${sourcePath === '/' ? '' : sourcePath}.${caveat} Would you like help with the next step — booking a free assessment, enrolling, or details about a specific course?`,
+    reply: ru
+      ? `Zaroor — yeh rahi academy ki official maloomat se confirm tafseel:\n\n${body}\n\nApply / poori tafseel: ${SITE_URL}${sourcePath === '/' ? '' : sourcePath}.${caveat} Kya main agle qadam mein madad karoon — free assessment book karna, admission, ya kisi specific course ki tafseel?`
+      : `Happy to help — here's what I can confirm from the academy's official information:\n\n${body}\n\nApply / full details: ${SITE_URL}${sourcePath === '/' ? '' : sourcePath}.${caveat} Would you like help with the next step — booking a free assessment, enrolling, or details about a specific course?`,
   };
 }
 
