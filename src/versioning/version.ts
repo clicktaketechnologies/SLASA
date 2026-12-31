@@ -16,27 +16,24 @@
 // ============================================================
 
 /** Semantic application version of the deployed frontend build. */
-export const APP_VERSION = 'v3.5.0';
+export const APP_VERSION = 'v3.6.0';
 
 /** Target database schema version. Bump when a data migration is added. */
 export const SCHEMA_VERSION = 3;
 
 /** Build/deployment tag (git tag or CI build id) recorded on publish. */
-export const GIT_BUILD_TAG = 'v3.5.0+build.2026-12-28';
+export const GIT_BUILD_TAG = 'v3.6.0+build.2026-12-31';
 
 /** Fallback notes shown in "What's New" when the registry is unreachable. */
 export const CURRENT_RELEASE_NOTES = {
-  title: 'Academic Management Suite',
+  title: 'Our Expert Tutors — Homepage Team Showcase',
   new_features: [
-    'Homework & Assignments module — tutors set homework per key stage (KS1–A Level) with due dates and attachments; students submit work and see marks & tutor feedback (Pending / Submitted / Checked / Late)',
-    'MCQs & Quizzes — question bank with difficulty, explanations and CSV/JSON bulk import; students take timed quizzes with auto-submit, score breakdowns and weak-topic tags',
-    'Student Portal essentials — timetable with live class links and attendance, study materials library (PDF/video embeds), progress trend chart and a Doubt Q&A thread',
-    'AMS integration — the Students module now shows records synced read-only from the Academy Management System (ams.clicktaketech.com) with a Synced / Cached / Offline badge and retry',
-    'Admin sidebar rebuilt as a full-height sticky panel with grouped sections (Operations, Academic Management, System) — no more white gap below Logout',
+    'New “Our Expert Tutors” section at the top of the home page — Miss Noshaba Zulfiqar (GCSE Chemistry & Biology), Rafay Ahmed (GCSE Maths & Physics), Alicia White (KS1) and our GCSE Science specialist, photographed at the SLASA Tuition Centre',
+    'The home page hero now opens on our real team — the Learning & Skills Academy awards-ceremony group photo with our medal-winning students and the Lord Mayor',
+    'Meet the Team page gains the three new GCSE/KS1 tutors in its fallback gallery',
   ],
   bug_fixes: [
-    'Admin sidebar now spans the full viewport height and scrolls internally on smaller screens',
-    'AMS outages never affect local CMS or academic records — the panel falls back to cached data, then clearly-labelled demo data',
+    'Hero photo is framed 4:3 so every person in the group picture stays fully visible on any screen size',
   ],
 };
 

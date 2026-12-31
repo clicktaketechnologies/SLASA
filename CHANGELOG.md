@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.6.0 — Our Expert Tutors: Homepage Team Showcase (2026-12-31)
+
+The home page now opens on the academy's real people: the awards-ceremony group photo leads the hero, and a new "Our Expert Tutors" section introduces the GCSE/KS1 tutoring team.
+
+- **New "Our Expert Tutors" section** — directly under the hero, four photo cards present **Miss Noshaba Zulfiqar** (GCSE Chemistry & Biology Tutor), **Rafay Ahmed** (GCSE Maths & Physics Tutor), **Alicia White** (KS1 Tutor) and our **GCSE Science specialist** (Chemistry & Biology Tutor). All four photos were taken at the SLASA Tuition Centre and are cropped from the centre's own promotional shots, then optimised to ~640 px (68–82 KB each). The section carries the site's design language (gold "Meet The Team" badge, rounded cards, hover lift) and links through to *Meet Our Entire Teaching Team*.
+- **Group photo as the home page's first image** — the hero card now shows the Learning & Skills Academy awards-ceremony group photo (team, medal-winning students and the Lord Mayor) instead of a classroom stock photo. The photo is trimmed 5 % per side to a ~4:3 frame and displayed at `aspect-[4/3]` so every person stays fully visible on desktop and mobile — no edge cropping of faces.
+- **Meet the Team page** — the three named tutors are added to the fallback staff gallery (Zahid Qureshi, Atiq ur Rahman and Mahrukh Touqeer are now joined by Miss Noshaba Zulfiqar, Rafay Ahmed and Alicia White) so the team page stays consistent with the new home-page section.
+
 ## v3.5.0 — Academic Management Suite (2026-12-28)
 
 The admin panel, tutor view and student portal gain a full academic management layer, external AMS integration and a rebuilt sidebar.

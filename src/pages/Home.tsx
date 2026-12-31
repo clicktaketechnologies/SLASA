@@ -191,9 +191,9 @@ const Home = () => {
             >
               <div className="relative z-10 rounded-[3rem] overflow-hidden shadow-2xl border-8 border-white/10 group">
                 <img 
-                  src="/images/gallery/star-students-table.jpg" 
-                  alt="Students learning" 
-                  className="w-full h-[500px] object-cover transition-transform duration-700 group-hover:scale-105"
+                  src="/images/gallery/awards-ceremony-team.jpg" 
+                  alt="SLASA Academy team and award-winning students with the Lord Mayor at the Learning & Skills Academy awards ceremony" 
+                  className="w-full aspect-[4/3] object-cover transition-transform duration-700 group-hover:scale-105"
                   referrerPolicy="no-referrer"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent"></div>
@@ -205,6 +205,67 @@ const Home = () => {
               </div>
               
             </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* 1b. OUR EXPERT TUTORS */}
+      <section className="py-24 bg-gradient-to-b from-primary/5 to-white relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="inline-flex items-center space-x-2 bg-accent-yellow/10 text-accent-yellow px-4 py-2 rounded-full mb-6 border border-accent-yellow/20"
+            >
+              <GraduationCap size={16} />
+              <span className="text-[10px] font-black uppercase tracking-[0.2em]">Meet The Team</span>
+            </motion.div>
+            <h2 className="text-4xl md:text-5xl font-black text-primary mb-6 tracking-tight">Our Expert Tutors</h2>
+            <p className="text-black/70 max-w-2xl mx-auto font-medium text-lg">
+              Qualified, DBS-checked subject specialists who live the Gold Standard — from KS1 foundations to GCSE and A Level excellence.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {[
+              { name: 'Miss Noshaba Zulfiqar', role: 'GCSE Chemistry & Biology Tutor', image: '/images/tutors/noshaba-zulfiqar.jpg' },
+              { name: 'Rafay Ahmed', role: 'GCSE Maths & Physics Tutor', image: '/images/tutors/rafay-ahmed.jpg' },
+              { name: 'Alicia White', role: 'KS1 Tutor', image: '/images/tutors/alicia-white.jpg' },
+              { name: 'Chemistry & Biology Tutor', role: 'GCSE Specialist', image: '/images/tutors/gcse-science-tutor.jpg' },
+            ].map((tutor, i) => (
+              <motion.div
+                key={tutor.image}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.1 }}
+                viewport={{ once: true }}
+                whileHover={{ y: -10 }}
+                className="group bg-white rounded-[2.5rem] overflow-hidden shadow-sm border border-primary/10 hover:shadow-2xl transition-all duration-500"
+              >
+                <div className="relative aspect-[4/5] overflow-hidden">
+                  <img 
+                    src={tutor.image} 
+                    alt={`${tutor.name} — ${tutor.role} at SLASA Tuition Centre`} 
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-primary/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                </div>
+                <div className="p-6 text-center">
+                  <h3 className="text-xl font-black text-primary mb-1 tracking-tight leading-tight">{tutor.name}</h3>
+                  <p className="text-secondary font-bold text-[11px] uppercase tracking-widest">{tutor.role}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="text-center mt-12">
+            <Link to="/staff" className="inline-flex items-center text-primary font-black hover:underline group">
+              Meet Our Entire Teaching Team <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />
+            </Link>
           </div>
         </div>
       </section>
